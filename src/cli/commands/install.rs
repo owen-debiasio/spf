@@ -3,6 +3,7 @@
 //! Copyright (C) 2026 Owen Debiasio <owen.debiasio@gmail.com>
 //! SPDX-License-Identifier: GPL-3.0-or-later
 
+use nix::unistd::Uid;
 use self_replace::self_replace;
 use semver::Version;
 
@@ -24,7 +25,7 @@ use crate::{
             metadata::{Categories, Meta, PACKAGE_INSTALL_PATH, PackagedPaths},
             package::Package,
         },
-        sys::{SUPPORTED_ARCHS, get_binary_path, is_root},
+        sys::{SUPPORTED_ARCHS, get_binary_path},
     },
 };
 
@@ -152,7 +153,7 @@ impl Installer {
 
                 // Replace the spf binary to prevent crashes. For some shitty reason
                 // it will crash otherwise. Don't ask me.
-                let spf_binary_path = get_binary_path()?;
+                let spf_binary_path = get_binary_path();
                 if *path == spf_binary_path && Path::new(&spf_binary_path).exists() {
                     self_replace(path)?;
                 }
@@ -168,7 +169,7 @@ impl Installer {
 }
 
 pub fn spf_install(package_path: String) -> Result<(), Error> {
-    if !is_root()? {
+    if !Uid::effective().is_root() {
         eprintln!("Root permissions are required to install packages.");
         return Err(Error::from(PermissionDenied));
     } else if package_path.is_empty() {

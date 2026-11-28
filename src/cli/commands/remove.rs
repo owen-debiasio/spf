@@ -16,12 +16,10 @@ use std::{
 
 use crate::{
     cli::args::{IN_DEBUG_MODE, USING_AUTO_CONFIRM},
-    libs::{
-        spf::package::Package,
-        sys::{get_binary_path, is_root},
-    },
+    libs::{spf::package::Package, sys::get_binary_path},
 };
 
+use nix::unistd::Uid;
 use self_replace::self_replace;
 
 #[derive(Debug)]
@@ -121,7 +119,7 @@ impl Remover {
                 if path_as_path.is_dir() {
                     remove_dir_all(path)?;
                 } else {
-                    if path == get_binary_path()? {
+                    if path == get_binary_path() {
                         self_replace(path.clone())?;
                     }
 
@@ -139,7 +137,7 @@ impl Remover {
 }
 
 pub fn remove_packages(packages: Vec<String>) -> Result<(), Error> {
-    if !is_root()? {
+    if !Uid::effective().is_root() {
         eprintln!("Root permissions are required to remove packages.");
         return Err(Error::from(PermissionDenied));
     }
