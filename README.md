@@ -35,4 +35,5 @@ To see installation instructions, see [the installation docs](./INSTALL.md)
 - [semver](https://github.com/dtolnay/semver) by
   [@dtolnay](https://github.com/dtolnay)
 - [xz2-rs](https://github.com/alexcrichton/xz2-rs) by
-  [Alex Crichton](https://github.com/alexcrichton)
+  [@alexcrichton](https://github.com/alexcrichton)
+- [nix](https://github.com/nix-rust/nix) by [nix-rust](nix-rust)
