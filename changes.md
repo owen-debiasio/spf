@@ -30,6 +30,29 @@ Waiting for new features? Check out the status of them in these related pages:
 - The command usage screen has been slightly tweaked
 - If no output location is provided when building a package, set it to
   `<name>.spf`
+- When installing a package, you now need to pass `--debug` to see which files
+  are being copied
+- Output feedback displayed when installing a package has been improved to
+  better show each step
+
+### Developers
+
+These are changes that mainly affect people developing or building spf.
+
+### Added
+
+- Dependencies have been added: `nix`, `xz2`
+
+### Changed
+
+- spf is now built using `clang` and `mold`
+- A few optimizations were added in [Cargo.toml](Cargo.toml) to speed up compile
+  times
+
+### Removed and retired
+
+- Removed `libs::sys::Env` and `libs::sys::is_root()` in favor of the root
+  checking abilities in `nix`
 
 ## v0.8.0
 
