@@ -9,14 +9,20 @@ license = "GPL-3.0-or-later"
 
 [dependencies]
 glob = "0.3.4"
+nix = { version = "0.32.0", features = ["user"] }
 self-replace = "1.5.1"
 semver = "1.0.28"
-tar = "0.4.46"
+tar = { version = "0.4.46", default-features = false }
 xz2 = "0.1.7"
 
 [profile.release]
-lto = true
+lto = "fat"
+
+[profile.dist]
+inherits = "release"
+lto = "fat"
 codegen-units = 1
+strip = true
 
 [package.metadata.deb]
 maintainer = "Owen DeBiasio <owen.debiasio@gmail.com>"
