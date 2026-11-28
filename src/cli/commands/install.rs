@@ -122,8 +122,11 @@ impl Installer {
     }
 
     fn install(&self) -> Result<(), Error> {
+        println!("    Initializing...");
+
         create_dir_all(PACKAGE_INSTALL_PATH)?;
 
+        println!("        Copying package metadata...");
         let installed_package_meta = format!("{PACKAGE_INSTALL_PATH}{}", self.package.name);
 
         copy(&self.extracted_meta, &installed_package_meta)?;
@@ -135,13 +138,17 @@ impl Installer {
 
         project_meta_file.write_all(format!("\n{}\n", PackagedPaths::START_HEADER).as_bytes())?;
 
+        println!("    Copying Files...");
+
         for path in &self.package.paths {
             let source_path = format!("{}{path}", self.extracted_path);
 
             if Path::new(&source_path).is_dir() {
                 create_dir_all(path)?
             } else {
-                println!("    Copying \"{source_path}\" -> \"{path}\"");
+                if *IN_DEBUG_MODE {
+                    println!("        Copying \"{source_path}\" -> \"{path}\"");
+                }
 
                 // Replace the spf binary to prevent crashes. For some shitty reason
                 // it will crash otherwise. Don't ask me.
@@ -164,9 +171,7 @@ pub fn spf_install(package_path: String) -> Result<(), Error> {
     if !is_root()? {
         eprintln!("Root permissions are required to install packages.");
         return Err(Error::from(PermissionDenied));
-    }
-
-    if package_path.is_empty() {
+    } else if package_path.is_empty() {
         eprintln!("Please provide an .spf package file.");
 
         return Err(Error::from(NotFound));
