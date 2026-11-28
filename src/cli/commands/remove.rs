@@ -53,8 +53,7 @@ impl Remover {
     }
 
     fn determine_installed(&mut self) {
-        let mut not_installed_packages = Vec::new();
-        let mut installed_packages = Vec::new();
+        let (mut not_installed_packages, mut installed_packages) = (Vec::new(), Vec::new());
 
         for package in self.provided_packages.clone() {
             if !Package::new(package.clone()).is_already_installed() {

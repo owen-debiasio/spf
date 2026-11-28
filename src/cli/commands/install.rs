@@ -5,9 +5,9 @@
 
 use self_replace::self_replace;
 use semver::Version;
-use std::env::temp_dir;
+
 use std::{
-    env::consts::ARCH,
+    env::{consts::ARCH, temp_dir},
     fs::{OpenOptions, copy, create_dir_all, remove_dir_all, remove_file},
     io::{
         Error,
@@ -92,6 +92,8 @@ impl Installer {
             println!("DEBUG: Install Type: {install_type:?}, using message '{message}'")
         }
 
+        let metadata = &self.package.metadata;
+
         println!(
             "Do you want to proceed to {message} {}-{}?\n\n\
         Description: {}\n\
@@ -100,13 +102,13 @@ impl Installer {
         Author(s): {}\n\
         Arch: {}\n\n\
         (Y/N)",
-            self.package.metadata.name,
-            self.package.metadata.version,
-            self.package.metadata.description,
-            self.package.metadata.repository,
-            self.package.metadata.license,
-            self.package.metadata.authors,
-            self.package.metadata.arch
+            metadata.name,
+            metadata.version,
+            metadata.description,
+            metadata.repository,
+            metadata.license,
+            metadata.authors,
+            metadata.arch
         );
 
         let mut proceed_to_install = String::new();
