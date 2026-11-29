@@ -15,6 +15,10 @@ spf-*
 spfbuildcfg
 .SPF_DEV_CFG
 spf_template
+PREINST
+POSTINST
+PREUNINST
+POSTUNINST
 
 # Spare debian package items
 *.deb
