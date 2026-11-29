@@ -1,7 +1,7 @@
 # spf TODO
 
 > [!IMPORTANT]  
-> Last updated: `November 27, 2026 @ 2:34 PM EST`
+> Last updated: `November 29, 2026 @ 11:07 AM EST`
 
 Related:
 
@@ -17,8 +17,8 @@ Related:
 
 <!-- markdownlint-disable MD013 -->
 
-| Task              | Status      | Priority | Due Date |
-| ----------------- | ----------- | -------- | -------- |
-| Nothing right now | Not Started | N/A      | N/A      |
+| Task                               | Status      | Priority | Due Date |
+| ---------------------------------- | ----------- | -------- | -------- |
+| Pre/Post Install/Uninstall scripts | Not Started | High     | v0.9.0   |
 
 <!-- markdownlint-enable MD013 -->
