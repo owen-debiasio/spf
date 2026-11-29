@@ -16,7 +16,7 @@ use std::{
         Write, stdin,
     },
     path::Path,
-    process::Command,
+    process::{Command, Stdio},
 };
 
 use crate::{
@@ -137,14 +137,42 @@ impl Installer {
 
         let scripts = self.package.metadata.scripts.clone();
 
-        println!("pre_install: {}", scripts.pre_install);
-        if Path::new(&scripts.pre_install).exists() {
-            println!("        Running pre-install script(s)...");
+        if *IN_DEBUG_MODE {
+            println!("DEBUG: Scripts: {scripts:#?}");
+        }
 
-            match Command::new("bash").arg(&scripts.pre_install).status() {
-                Ok(_) => (),
-                Err(err) => return Err(err),
+        let run_script = |script: String| -> Result<(), Error> {
+            if Path::new(&script).exists() {
+                println!(
+                    "        Running {}-install script(s)...",
+                    if script.ends_with(Scripts::PREINST) {
+                        "pre"
+                    } else {
+                        "post"
+                    }
+                );
+
+                let std = if *IN_DEBUG_MODE {
+                    Stdio::inherit()
+                } else {
+                    Stdio::null()
+                };
+
+                match Command::new("bash").arg(script).stdout(std).status() {
+                    Ok(_) => (),
+                    Err(err) => return Err(err),
+                }
             }
+
+            Ok(())
+        };
+
+        match run_script(scripts.pre_install) {
+            Ok(()) => (),
+            Err(err) => {
+                eprintln!("Failed to run pre-install script(s): {err}");
+                return Err(err);
+            },
         }
 
         println!("        Copying package metadata...");
@@ -182,6 +210,14 @@ impl Installer {
 
                 project_meta_file.write_all(format!("{path}\n").as_bytes())?;
             }
+        }
+
+        match run_script(scripts.post_install) {
+            Ok(()) => (),
+            Err(err) => {
+                eprintln!("Failed to run post-install script(s): {err}");
+                return Err(err);
+            },
         }
 
         Ok(())
@@ -235,7 +271,7 @@ pub fn spf_install(package_path: String) -> Result<(), Error> {
         }
 
         if installer_information.is_confirmed {
-            println!("\nInstalling...");
+            println!("Installing...");
 
             let name = &installer_information.package.name;
 
