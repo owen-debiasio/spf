@@ -82,6 +82,7 @@ REPOSITORY = https://github.com/owen-debiasio/spf
 LICENSE = gplv3
 AUTHORS = Owen DeBiasio
 ARCH = {arch}
+PREINST = /home/owen/Projects/spf/hi
 :::META DEFINE END:::
 
 :::PATH DEFINE START:::

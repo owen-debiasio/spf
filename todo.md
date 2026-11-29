@@ -17,8 +17,8 @@ Related:
 
 <!-- markdownlint-disable MD013 -->
 
-| Task                               | Status      | Priority | Due Date |
-| ---------------------------------- | ----------- | -------- | -------- |
-| Pre/Post Install/Uninstall scripts | Not Started | High     | v0.9.0   |
+| Task                               | Status  | Priority | Due Date |
+| ---------------------------------- | ------- | -------- | -------- |
+| Pre/Post Install/Uninstall scripts | Started | High     | v0.9.0   |
 
 <!-- markdownlint-enable MD013 -->

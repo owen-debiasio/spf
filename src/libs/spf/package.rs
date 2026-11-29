@@ -14,7 +14,7 @@ use std::{
 
 use tar::{Archive, Builder};
 
-use crate::libs::spf::metadata::{Categories, Meta, PackagedPaths};
+use crate::libs::spf::metadata::{Categories, Meta, PackagedPaths, Scripts};
 
 /// Implementation of an spf package
 #[derive(Clone, Debug)]
@@ -171,11 +171,14 @@ impl Package {
     /// assert_eq!(package.is_spf_package(), true)
     /// ```
     pub fn is_spf_package(&self) -> bool {
-        Path::new(&self.package_path)
-            .extension()
+        let path = Path::new(&self.package_path);
+        path.extension()
             .is_some_and(|ext| ext.eq_ignore_ascii_case("spf"))
+            && !path.is_dir()
     }
+}
 
+impl Package {
     /// Sets the package metadata.
     ///
     /// Using the [`Categories`] struct, this defines what metadata the
@@ -242,26 +245,42 @@ impl Package {
             .to_string_lossy()
             .to_string();
 
-        let raw_folder_name = raw_folder_name.trim_end_matches(".spf");
-        let raw_folder = Path::new(raw_folder_name);
+        let raw_folder_path = raw_folder_name.trim_end_matches(".spf");
+        let raw_folder = Path::new(raw_folder_path);
 
         if raw_folder.exists() {
-            remove_dir_all(raw_folder_name)?;
+            remove_dir_all(raw_folder_path)?;
         }
 
-        create_dir(raw_folder_name)?;
+        create_dir(raw_folder_path)?;
 
         write(
-            format!("{raw_folder_name}/META"),
-            Meta::construct_contents(self.metadata).join("\n"),
+            format!("{raw_folder_path}/META"),
+            Meta::construct_contents(self.metadata.clone()).join("\n"),
         )?;
+
+        let scripts = self.metadata.scripts;
+
+        let script_mappings = [
+            (&scripts.pre_install, Scripts::PREINST),
+            (&scripts.post_install, Scripts::POSTINST),
+            (&scripts.pre_uninstall, Scripts::PREUNINST),
+            (&scripts.post_uninstall, Scripts::POSTUNINST),
+        ];
+
+        for (src, dest_name) in script_mappings {
+            let src_path = Path::new(src);
+            if src_path.exists() {
+                copy(src_path, Path::new(raw_folder_path).join(dest_name))?;
+            }
+        }
 
         for path in self.paths {
             let package_path = PackagedPaths::from_formatted(path);
 
             package_path.verify()?;
 
-            let file_dest_str = format!("{raw_folder_name}{}", package_path.dest);
+            let file_dest_str = format!("{raw_folder_path}{}", package_path.dest);
             let file_dest = Path::new(&file_dest_str);
 
             if let Some(parent_dir) = file_dest.parent() {
@@ -276,12 +295,12 @@ impl Package {
         let mut archive = Builder::new(XzEncoder::new(&archive_file, 6));
 
         if let Some(path) = raw_folder.file_name() {
-            archive.append_dir_all(path, raw_folder_name)?;
+            archive.append_dir_all(path, raw_folder_path)?;
         }
 
         archive.finish()?;
 
-        remove_dir_all(raw_folder_name)?;
+        remove_dir_all(raw_folder_path)?;
 
         Ok(())
     }

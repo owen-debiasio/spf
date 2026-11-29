@@ -16,13 +16,14 @@ use std::{
         Write, stdin,
     },
     path::Path,
+    process::Command,
 };
 
 use crate::{
     cli::args::{IN_DEBUG_MODE, USING_AUTO_CONFIRM, args_contains},
     libs::{
         spf::{
-            metadata::{Categories, Meta, PACKAGE_INSTALL_PATH, PackagedPaths},
+            metadata::{Categories, Meta, PACKAGE_INSTALL_PATH, PackagedPaths, Scripts},
             package::Package,
         },
         sys::{SUPPORTED_ARCHS, get_binary_path},
@@ -60,6 +61,13 @@ impl Installer {
 
         package.name = metadata.name.to_owned();
         package.metadata = metadata;
+
+        package.metadata.scripts = Scripts {
+            pre_install: format!("{extracted_path}/{}", Scripts::PREINST),
+            post_install: format!("{extracted_path}/{}", Scripts::POSTINST),
+            pre_uninstall: format!("{extracted_path}/{}", Scripts::PREUNINST),
+            post_uninstall: format!("{extracted_path}/{}", Scripts::POSTUNINST),
+        };
 
         for path in Package::from(extracted_path.clone()).get_packaged_fs()? {
             let found_path = path.trim_start_matches(&extracted_path).to_string();
@@ -126,6 +134,18 @@ impl Installer {
         println!("    Initializing...");
 
         create_dir_all(PACKAGE_INSTALL_PATH)?;
+
+        let scripts = self.package.metadata.scripts.clone();
+
+        println!("pre_install: {}", scripts.pre_install);
+        if Path::new(&scripts.pre_install).exists() {
+            println!("        Running pre-install script(s)...");
+
+            match Command::new("bash").arg(&scripts.pre_install).status() {
+                Ok(_) => (),
+                Err(err) => return Err(err),
+            }
+        }
 
         println!("        Copying package metadata...");
         let installed_package_meta = format!("{PACKAGE_INSTALL_PATH}{}", self.package.name);

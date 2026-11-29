@@ -4,15 +4,112 @@
 //! Copyright (C) 2026 Owen Debiasio <owen.debiasio@gmail.com>
 //! SPDX-License-Identifier: GPL-3.0-or-later
 
-use crate::VERSION;
+use crate::{VERSION, libs::spf::package::Package};
+use glob::glob;
 use std::{
-    fs::read_to_string,
+    fs::{read_to_string, remove_dir_all},
     io::{Error, ErrorKind},
     path::Path,
 };
 
 /// Where spf package metadata is installed to.
 pub static PACKAGE_INSTALL_PATH: &str = "/usr/share/spf/packages/";
+
+/// Constructs the definitions of paths of package scripts
+#[derive(Clone, Debug)]
+pub struct Scripts {
+    pub pre_install: String,
+    pub post_install: String,
+    pub pre_uninstall: String,
+    pub post_uninstall: String,
+}
+
+impl Scripts {
+    /// Identifier for the standard pre-install script
+    pub const PREINST: &str = "PREINST";
+
+    /// Identifier for the standard post-install script
+    pub const POSTINST: &str = "POSTINST";
+
+    /// Identifier for the standard pre-uninstall script
+    pub const PREUNINST: &str = "PREUNINST";
+
+    /// Identifier for the standard post-uninstall script
+    pub const POSTUNINST: &str = "POSTUNINST";
+
+    /// New instance of package scripts
+    pub const fn new() -> Self {
+        Self {
+            pre_install: String::new(),
+            post_install: String::new(),
+            pre_uninstall: String::new(),
+            post_uninstall: String::new(),
+        }
+    }
+
+    /// Collects the paths of found installer scripts from a package.
+    ///
+    /// ```
+    /// let package_path = "test.spf".to_string();
+    ///
+    /// // File root:
+    /// // /usr
+    /// // /META
+    /// // /PREINST
+    /// // /POSTUNINST
+    ///
+    /// let scripts = Scripts::from(package_path)?;
+    ///
+    /// assert_eq!("test/PREINST", scripts.pre_install)
+    /// ```
+    #[allow(unused)]
+    pub fn from(package_path: String) -> Result<Self, Error> {
+        println!("shit: {package_path}");
+        let package = Package::from(package_path.clone());
+
+        if Path::new(&package_path).is_file() && package.is_spf_package() {
+            package.extract(".")?;
+        }
+
+        let package_extracted = &package.as_extracted().package_path;
+
+        let collected_paths = match glob(&format!("{package_extracted}/*")) {
+            Ok(paths) => paths,
+            Err(err) => {
+                return Err(Error::new(
+                    ErrorKind::InvalidData,
+                    format!("Failed to read path `{package_extracted}`: {err}"),
+                ));
+            }
+        };
+
+        let mut scripts = Self::new();
+
+        for found in collected_paths {
+            let path = found.unwrap_or_default().to_string_lossy().to_string();
+
+            if !path.ends_with(Self::PREINST)
+                && !path.ends_with(Self::POSTINST)
+                && !path.ends_with(Self::PREUNINST)
+                && !path.ends_with(Self::POSTUNINST)
+            {
+                continue;
+            } else {
+                match path.trim_start_matches(&format!("{package_extracted}/")) {
+                    Self::PREINST => scripts.pre_install = path.clone(),
+                    Self::POSTINST => scripts.post_install = path.clone(),
+                    Self::PREUNINST => scripts.pre_uninstall = path.clone(),
+                    Self::POSTUNINST => scripts.post_uninstall = path.clone(),
+                    _ => (),
+                }
+            }
+        }
+
+        remove_dir_all(package_extracted)?;
+
+        Ok(scripts)
+    }
+}
 
 /// These are the available categories for `spf` packages.
 ///
@@ -39,6 +136,9 @@ pub struct Categories {
 
     /// Package architecture
     pub arch: String,
+
+    /// Package pre/post install/uninstall scripts
+    pub scripts: Scripts,
 }
 
 impl Categories {
@@ -60,6 +160,7 @@ impl Categories {
             license: String::new(),
             authors: String::new(),
             arch: String::new(),
+            scripts: Scripts::new(),
         }
     }
 
@@ -90,6 +191,12 @@ impl Categories {
             license: meta.load_value(Self::LICENSE),
             authors: meta.load_value(Self::AUTHORS),
             arch: meta.load_value(Self::ARCH),
+            scripts: Scripts {
+                pre_install: meta.load_value(Scripts::PREINST),
+                post_install: meta.load_value(Scripts::POSTINST),
+                pre_uninstall: meta.load_value(Scripts::PREUNINST),
+                post_uninstall: meta.load_value(Scripts::POSTUNINST),
+            },
         }
     }
 }
