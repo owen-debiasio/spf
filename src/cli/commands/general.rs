@@ -79,20 +79,26 @@ pub mod template {
 # Header for project meta
 # NOTE: META MUST BE DEFINED BEFORE PATHS
 :::META DEFINE START:::
-PROJECT_NAME = name
+PROJECT_NAME = package
 VERSION = v0.1.0
 DESCRIPTION = Sample config
-REPOSITORY = https://github.com/owen-debiasio/spf
+REPOSITORY = https://github.com/user/repo
 LICENSE = gplv3
-AUTHORS = spf
+AUTHORS = Your Name <your.email@address.com>
 ARCH = x86_64
+
+PREINST = ./scripts/preinstallerscript
+POSTINST = ./scripts/preinstallerscript
+
+PREUNINST = ./scripts/preuninstallerscript
+POSTUNINST = ./scripts/postuninstallerscript
 :::META DEFINE END:::
 
 # Paths to file
 # Key:
 # original/file/path:location/to/install
 :::PATH DEFINE START:::
-target/debug/spf:/usr/bin/spf
+path/to/file:/where/the/file/is/installed
 :::PATH DEFINE END:::\n";
 
     /// Generate template to chosen directory.
