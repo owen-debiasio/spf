@@ -8,7 +8,7 @@ Waiting for new features? Check out the status of them in these related pages:
 - [TODO list](todo.md)
 
 > [!IMPORTANT]  
-> Last updated: `November 28, 2026 @ 11:55 AM EST`
+> Last updated: `November 29, 2026 @ 03:25 PM EST`
 
 ---
 
@@ -21,6 +21,8 @@ Waiting for new features? Check out the status of them in these related pages:
 
 - Command `extract`: Extracts a `.spf` package (version `v0.9.0` and later) to a
   desired location
+- Add pre/post install/uninstall scripts that are ran when installing or
+  removing a package.
 
 ### Changed
 
@@ -34,6 +36,7 @@ Waiting for new features? Check out the status of them in these related pages:
   are being copied
 - Output feedback displayed when installing a package has been improved to
   better show each step
+- When creating a package config template, more placeholder items are used
 
 ### Developers
 
