@@ -172,7 +172,7 @@ impl Installer {
             Err(err) => {
                 eprintln!("Failed to run pre-install script(s): {err}");
                 return Err(err);
-            },
+            }
         }
 
         println!("        Copying package metadata...");
@@ -217,7 +217,7 @@ impl Installer {
             Err(err) => {
                 eprintln!("Failed to run post-install script(s): {err}");
                 return Err(err);
-            },
+            }
         }
 
         Ok(())
