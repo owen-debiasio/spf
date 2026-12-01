@@ -62,11 +62,13 @@ impl Installer {
         package.name = metadata.name.to_owned();
         package.metadata = metadata;
 
+        let make_extracted_path = |script: &str| -> String { format!("{extracted_path}/{script}") };
+
         package.metadata.scripts = Scripts {
-            pre_install: format!("{extracted_path}/{}", Scripts::PREINST),
-            post_install: format!("{extracted_path}/{}", Scripts::POSTINST),
-            pre_uninstall: format!("{extracted_path}/{}", Scripts::PREUNINST),
-            post_uninstall: format!("{extracted_path}/{}", Scripts::POSTUNINST),
+            pre_install: make_extracted_path(Scripts::PREINST),
+            post_install: make_extracted_path(Scripts::POSTINST),
+            pre_uninstall: make_extracted_path(Scripts::PREUNINST),
+            post_uninstall: make_extracted_path(Scripts::POSTUNINST),
         };
 
         for path in Package::from(extracted_path.clone()).get_packaged_fs()? {
