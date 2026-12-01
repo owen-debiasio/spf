@@ -5,7 +5,6 @@
 //! SPDX-License-Identifier: GPL-3.0-or-later
 
 use crate::{VERSION, libs::spf::package::Package};
-use glob::glob;
 use std::{
     fs::{read_to_string, remove_dir_all},
     io::{Error, ErrorKind},
@@ -64,7 +63,6 @@ impl Scripts {
     /// ```
     #[allow(unused)]
     pub fn from(package_path: String) -> Result<Self, Error> {
-        println!("shit: {package_path}");
         let package = Package::from(package_path.clone());
 
         if Path::new(&package_path).is_file() && package.is_spf_package() {
@@ -72,29 +70,14 @@ impl Scripts {
         }
 
         let package_extracted = &package.as_extracted().package_path;
-
-        let collected_paths = match glob(&format!("{package_extracted}/*")) {
-            Ok(paths) => paths,
-            Err(err) => {
-                return Err(Error::new(
-                    ErrorKind::InvalidData,
-                    format!("Failed to read path `{package_extracted}`: {err}"),
-                ));
-            }
-        };
-
         let mut scripts = Self::new();
 
-        for found in collected_paths {
-            let path = found.unwrap_or_default().to_string_lossy().to_string();
-
-            if !path.ends_with(Self::PREINST)
-                && !path.ends_with(Self::POSTINST)
-                && !path.ends_with(Self::PREUNINST)
-                && !path.ends_with(Self::POSTUNINST)
+        for path in Package::from(package_extracted.clone()).get_packaged_fs()? {
+            if path.ends_with(Self::PREINST)
+                || path.ends_with(Self::POSTINST)
+                || path.ends_with(Self::PREUNINST)
+                || path.ends_with(Self::POSTUNINST)
             {
-                continue;
-            } else {
                 match path.trim_start_matches(&format!("{package_extracted}/")) {
                     Self::PREINST => scripts.pre_install = path.clone(),
                     Self::POSTINST => scripts.post_install = path.clone(),
