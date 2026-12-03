@@ -1,2 +1,2 @@
-postinst line 1
-postinst line 2
+echo "postinst line 1"
+echo "postinst line 2"

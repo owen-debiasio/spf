@@ -1,2 +1,2 @@
-preinst line 1
-preinst line 2
+echo "preinst line 1"
+echo "preinst line 2"
