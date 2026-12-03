@@ -19,6 +19,7 @@ PREINST
 POSTINST
 PREUNINST
 POSTUNINST
+!sample/spf-example.spf
 
 # Spare debian package items
 *.deb

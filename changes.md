@@ -8,7 +8,7 @@ Waiting for new features? Check out the status of them in these related pages:
 - [TODO list](todo.md)
 
 > [!IMPORTANT]  
-> Last updated: `November 29, 2026 @ 03:25 PM EST`
+> Last updated: `December 03, 2026 @ 06:01 PM EST`
 
 ---
 
@@ -45,6 +45,8 @@ These are changes that mainly affect people developing or building spf.
 ### Added
 
 - Dependencies have been added: `nix`, `xz2`
+- There's a new spf sample suite, contains example pre/post install/uninstall
+  scripts, example config, example packaged files, and an example spf package.
 
 ### Changed
 

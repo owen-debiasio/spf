@@ -1,0 +1,24 @@
+# Header for project meta
+# NOTE: META MUST BE DEFINED BEFORE PATHS
+:::META DEFINE START:::
+PROJECT_NAME = spf-example
+VERSION = v0.0.0
+DESCRIPTION = spf package example
+REPOSITORY = https://github.com/owen-debiasio/spf
+LICENSE = gplv3
+AUTHORS = Owen DeBiasio
+ARCH = x86_64
+
+PREINST = ./sample/scripts/exPREINST
+POSTINST = ./sample/scripts/exPOSTINST
+
+PREUNINST = ./sample/scripts/exPREUNINST
+POSTUNINST = ./sample/scripts/exPOSTUNINST
+:::META DEFINE END:::
+
+# Paths to file
+# Key:
+# original/file/path:location/to/install
+:::PATH DEFINE START:::
+./sample/src/main.bash:/usr/bin/spf-example
+:::PATH DEFINE END:::
