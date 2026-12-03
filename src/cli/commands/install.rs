@@ -44,10 +44,9 @@ impl Installer {
         Ok(())
     }
 
-    fn load(package_path: &str) -> Result<Self, Error> {
+    fn load(mut package: Package) -> Result<Self, Error> {
         let temp_dir = temp_dir().to_string_lossy().to_string();
 
-        let mut package = Package::from(package_path.to_string());
         let extracted_path = format!("{temp_dir}/{}", package.as_extracted().package_path);
 
         if Path::new(&extracted_path).exists() {
@@ -194,7 +193,9 @@ impl Installer {
         for path in &self.package.paths {
             let source_path = format!("{}{path}", self.extracted_path);
 
-            if Path::new(&source_path).is_dir() {
+            if Scripts::file_is_script(path.clone()) {
+                continue;
+            } else if Path::new(&source_path).is_dir() {
                 create_dir_all(path)?
             } else {
                 if *IN_DEBUG_MODE {
@@ -238,7 +239,9 @@ pub fn spf_install(package_path: String) -> Result<(), Error> {
 
     println!("Loading package '{package_path}'...\n");
 
-    let mut installer_information = match Installer::load(&package_path) {
+    let package = Package::from(package_path.clone());
+
+    let mut installer_information = match Installer::load(package) {
         Ok(info) => info,
         Err(err) => {
             println!("Failed to load package '{package_path}': {err}");
