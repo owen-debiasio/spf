@@ -174,7 +174,7 @@ impl Package {
         let path = Path::new(&self.package_path);
         path.extension()
             .is_some_and(|ext| ext.eq_ignore_ascii_case("spf"))
-            && !path.is_dir()
+            && path.is_file()
     }
 }
 

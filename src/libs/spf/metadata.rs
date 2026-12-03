@@ -62,10 +62,8 @@ impl Scripts {
     /// assert_eq!("test/PREINST", scripts.pre_install)
     /// ```
     #[allow(unused)]
-    pub fn from(package_path: String) -> Result<Self, Error> {
-        let package = Package::from(package_path.clone());
-
-        if Path::new(&package_path).is_file() && package.is_spf_package() {
+    pub fn from(package: Package) -> Result<Self, Error> {
+        if package.is_spf_package() {
             package.extract(".")?;
         }
 
@@ -73,11 +71,7 @@ impl Scripts {
         let mut scripts = Self::new();
 
         for path in Package::from(package_extracted.clone()).get_packaged_fs()? {
-            if path.ends_with(Self::PREINST)
-                || path.ends_with(Self::POSTINST)
-                || path.ends_with(Self::PREUNINST)
-                || path.ends_with(Self::POSTUNINST)
-            {
+            if Scripts::file_is_script(path.clone()) {
                 match path.trim_start_matches(&format!("{package_extracted}/")) {
                     Self::PREINST => scripts.pre_install = path.clone(),
                     Self::POSTINST => scripts.post_install = path.clone(),
@@ -88,9 +82,27 @@ impl Scripts {
             }
         }
 
-        remove_dir_all(package_extracted)?;
+        if Path::new(package_extracted).exists() {
+            remove_dir_all(package_extracted)?;
+        }
 
         Ok(scripts)
+    }
+
+    /// Determines if a file path is a script.
+    ///
+    /// All it does is check if it ends with one of the four script names.
+    ///
+    /// ```
+    /// let path = format!("./scripts/{}", Self::PREUNINST);
+    ///
+    /// assert!(file_is_script(path))
+    /// ```
+    pub fn file_is_script(path: String) -> bool {
+        path.ends_with(Self::PREINST)
+            || path.ends_with(Self::POSTINST)
+            || path.ends_with(Self::PREUNINST)
+            || path.ends_with(Self::POSTUNINST)
     }
 }
 
