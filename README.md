@@ -9,7 +9,9 @@ spf is my small side project where I aim to create a packaging format similar to
 ![Badge License](https://img.shields.io/badge/License-GPLv3-blue.svg)
 ![Badge Issues](https://img.shields.io/github/issues/owen-debiasio/spf)
 
-[Codeberg Mirror](https://codeberg.org/owen-debiasio/spf)
+> [!NOTE]  
+> You can find the Codeberg mirror here:
+> <https://codeberg.org/owen-debiasio/spf>
 
 ## Install
 
