@@ -16,7 +16,10 @@ use std::{
 
 use crate::{
     cli::args::{IN_DEBUG_MODE, USING_AUTO_CONFIRM},
-    libs::{spf::package::Package, sys::get_binary_path},
+    libs::{
+        spf::{metadata::Scripts, package::Package},
+        sys::get_binary_path,
+    },
 };
 
 use nix::unistd::Uid;
@@ -102,6 +105,27 @@ impl Remover {
 
             let package_as_package = Package::from_installed(package)?;
 
+            let scripts = package_as_package.metadata.scripts.clone();
+
+            if *IN_DEBUG_MODE {
+                println!("DEBUG: Scripts: {scripts:#?}");
+            }
+
+            if !scripts.pre_uninstall.is_empty() {
+                println!("    Running pre-removal script(s)...");
+
+                match Scripts::run(scripts.pre_uninstall.replace("\\n", "\n")) {
+                    Ok(()) => (),
+                    Err(err) => {
+                        eprintln!(
+                            "Failed to run pre-removal script(s) for package '{}': {err}",
+                            package_as_package.name
+                        );
+                        return Err(err);
+                    }
+                }
+            }
+
             println!("    Removing installed files...");
 
             for path in package_as_package.clone().paths {
@@ -124,6 +148,21 @@ impl Remover {
                     }
 
                     remove_file(path)?;
+                }
+            }
+
+            if !scripts.post_uninstall.is_empty() {
+                println!("    Running post-removal script(s)...");
+
+                match Scripts::run(scripts.post_uninstall.replace("\\n", "\n")) {
+                    Ok(()) => (),
+                    Err(err) => {
+                        eprintln!(
+                            "Failed to run post-removal script(s) for package '{}': {err}",
+                            package_as_package.name
+                        );
+                        return Err(err);
+                    }
                 }
             }
 
