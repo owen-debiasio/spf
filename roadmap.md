@@ -1,7 +1,7 @@
 # spf Roadmap
 
 > [!IMPORTANT]  
-> Last updated: `December 2, 2026 @ 2:47 PM EST`
+> Last updated: `December 04, 2026 @ 4:55 PM EST`
 
 Here's an idea list that I've thrown together of things I want to add/change
 over time. These are only IDEAS and are not guaranteed to be implemented.
@@ -37,7 +37,6 @@ dropped out of the list at any point.
 
 | Feature                                                                        | Priority  | Due Date (version) |
 | ------------------------------------------------------------------------------ | --------- | ------------------ |
-| Pre/Post install/uninstall jobs                                                | Undecided | v0.9.0             |
 | Unit Tests (via `cargo test`)                                                  | Undecided | v1.0.0             |
 | Add a `.toml` configuration system for spf cli                                 | Undecided | v1.0.0             |
 | Ability to install packages through a remote repository                        | Undecided | v1.0.0             |
