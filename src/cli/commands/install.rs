@@ -16,7 +16,6 @@ use std::{
         Write, stdin,
     },
     path::Path,
-    process::{Command, Stdio},
 };
 
 use crate::{
@@ -141,38 +140,15 @@ impl Installer {
         if *IN_DEBUG_MODE {
             println!("DEBUG: Scripts: {scripts:#?}");
         }
+        if Path::new(&scripts.pre_install).exists() {
+            println!("    Running pre-install script(s)...");
 
-        let run_script = |script: String| -> Result<(), Error> {
-            if Path::new(&script).exists() {
-                println!(
-                    "        Running {}-install script(s)...",
-                    if script.ends_with(Scripts::PREINST) {
-                        "pre"
-                    } else {
-                        "post"
-                    }
-                );
-
-                let std = if *IN_DEBUG_MODE {
-                    Stdio::inherit()
-                } else {
-                    Stdio::null()
-                };
-
-                match Command::new("bash").arg(script).stdout(std).status() {
-                    Ok(_) => (),
-                    Err(err) => return Err(err),
+            match Scripts::run(scripts.pre_install) {
+                Ok(()) => (),
+                Err(err) => {
+                    eprintln!("Failed to run pre-install script(s): {err}");
+                    return Err(err);
                 }
-            }
-
-            Ok(())
-        };
-
-        match run_script(scripts.pre_install) {
-            Ok(()) => (),
-            Err(err) => {
-                eprintln!("Failed to run pre-install script(s): {err}");
-                return Err(err);
             }
         }
 
@@ -234,11 +210,15 @@ impl Installer {
             }
         }
 
-        match run_script(scripts.post_install) {
-            Ok(()) => (),
-            Err(err) => {
-                eprintln!("Failed to run post-install script(s): {err}");
-                return Err(err);
+        if Path::new(&scripts.post_install).exists() {
+            println!("    Running post-install script(s)...");
+
+            match Scripts::run(scripts.post_install) {
+                Ok(()) => (),
+                Err(err) => {
+                    eprintln!("Failed to run post-install script(s): {err}");
+                    return Err(err);
+                }
             }
         }
 

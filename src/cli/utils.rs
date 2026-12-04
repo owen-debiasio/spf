@@ -5,15 +5,22 @@
 //! SPDX-License-Identifier: GPL-3.0-or-later
 
 use std::{
-    io::{Error, ErrorKind},
+    io::{
+        Error,
+        ErrorKind::{InvalidInput, NotFound},
+    },
     path::Path,
+    process::{Command, Stdio},
 };
 
 use glob::glob;
 
-use crate::libs::spf::{
-    metadata::{Meta, PACKAGE_INSTALL_PATH},
-    package::Package,
+use crate::{
+    cli::args::IN_DEBUG_MODE,
+    libs::spf::{
+        metadata::{Meta, PACKAGE_INSTALL_PATH, Scripts},
+        package::Package,
+    },
 };
 
 impl Package {
@@ -64,7 +71,7 @@ impl Package {
 
         if !Path::new(&installed_path).exists() {
             return Err(Error::new(
-                ErrorKind::NotFound,
+                NotFound,
                 format!("Package not installed: {name}"),
             ));
         }
@@ -111,7 +118,7 @@ impl Package {
         let mut names = Vec::new();
 
         for meta_path in glob(&format!("{PACKAGE_INSTALL_PATH}/*"))
-            .map_err(|err| Error::new(ErrorKind::InvalidInput, err))?
+            .map_err(|err| Error::new(InvalidInput, err))?
         {
             match &meta_path {
                 Ok(path) => {
@@ -122,7 +129,7 @@ impl Package {
                 }
                 Err(err) => {
                     return Err(Error::new(
-                        ErrorKind::NotFound,
+                        NotFound,
                         format!(
                             "Failed to search installed package names using path {meta_path:?}: {err}"
                         ),
@@ -132,5 +139,55 @@ impl Package {
         }
 
         Ok(names)
+    }
+}
+
+impl Scripts {
+    /// Runs a script. Could be either a file or raw script contents.
+    ///
+    /// Right now (as of December 4, 2026), `bash` is used as a shell.
+    /// This will change in the future.
+    ///
+    /// TODO: Make shell configurable
+    ///
+    /// Using a script file
+    /// ```
+    /// let script_file = "./script.bash".to_string();
+    ///
+    /// Script::run(script_file)?;
+    /// ```
+    ///
+    /// Using raw script code
+    /// ```
+    /// let script_file = "echo hi".to_string();
+    ///
+    /// Script::run(script_file)?;
+    /// ```
+    pub fn run(script: String) -> Result<(), Error> {
+        let std = if *IN_DEBUG_MODE {
+            Stdio::inherit()
+        } else {
+            Stdio::null()
+        };
+
+        // TODO: Make this configurable in the future
+        let mut command = Command::new("bash");
+
+        // Because of some shit I don't understand, I need to use these stupid
+        // ass individual match calls instead. Actually some straight bullshit.
+        // I'll figure this shit out later.
+        if Path::new(&script).exists() {
+            match command.arg(script).stdout(std).status() {
+                Ok(_) => (),
+                Err(err) => return Err(err),
+            }
+        } else {
+            match command.args(["-c", &script]).stdout(std).status() {
+                Ok(_) => (),
+                Err(err) => return Err(err),
+            }
+        };
+
+        Ok(())
     }
 }
