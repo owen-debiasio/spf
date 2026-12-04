@@ -139,6 +139,9 @@ shape spf.
 **Full Changelog**:
 <https://github.com/owen-debiasio/spf/compare/v0.6.0...v0.7.0>
 
+<details>
+<summary>Show details</summary>
+
 - An overwhelming amount of refactoring, more to come.
 - Use dependency `xz2` by @alexcrichton, replacing `xz`.
 - Add support for converting `.spf` packages to `.rpm` packages (and vice versa)
@@ -147,6 +150,8 @@ shape spf.
 - Update documentation for conversion.
 - The mirror to Codeberg is now available.
   [Find it here](https://codeberg.org/owen-debiasio/spf)
+
+</details>
 
 ## v0.6.0
 
