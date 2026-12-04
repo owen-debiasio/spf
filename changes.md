@@ -126,7 +126,7 @@ These are changes that mainly affect people developing or building spf.
 
 - Retired `./dev/package.bash` as the build script for packages, replaced by
   [./packages/build.py](./packages/build.py)
-- Remove dependencies: `deb-rs2`, `xz2`, `flate2`, `rpm`, `deb-rust`, `rust-ar`,
+- Remove dependencies: `deb-rs2`, `flate2`, `rpm`, `deb-rust`, `rust-ar`,
   `file_diff`, `hostname`, `cmd-exists`
 - Retire `sys::error` and `spf::fs`. They are no longer needed.
 
