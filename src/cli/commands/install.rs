@@ -9,7 +9,7 @@ use semver::Version;
 
 use std::{
     env::{consts::ARCH, temp_dir},
-    fs::{OpenOptions, copy, create_dir_all, remove_dir_all, remove_file},
+    fs::{OpenOptions, copy, create_dir_all, read_to_string, remove_dir_all, remove_file},
     io::{
         Error,
         ErrorKind::{NotFound, PermissionDenied, Unsupported},
@@ -185,6 +185,25 @@ impl Installer {
         let mut project_meta_file = OpenOptions::new()
             .append(true)
             .open(installed_package_meta)?;
+
+        for script in [scripts.pre_uninstall, scripts.post_uninstall] {
+            if !Path::new(&script).exists() {
+                continue;
+            }
+
+            let contents = &read_to_string(script.clone())?.replace("\n", "\\n");
+
+            project_meta_file.write_all(
+                format!(
+                    "\n{}\n",
+                    Meta::get_setting_from_key_and_value(
+                        &Scripts::from_file(&script), // Key
+                        contents.trim()               // Value
+                    )
+                )
+                .as_bytes(),
+            )?
+        }
 
         project_meta_file.write_all(format!("\n{}\n", PackagedPaths::START_HEADER).as_bytes())?;
 

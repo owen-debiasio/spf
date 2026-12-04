@@ -6,8 +6,8 @@
 
 use crate::{VERSION, libs::spf::package::Package};
 use std::{
-    fs::{read_to_string, remove_dir_all},
-    io::{Error, ErrorKind},
+    fs::{OpenOptions, read_to_string, remove_dir_all},
+    io::{Error, ErrorKind, Write},
     path::Path,
 };
 
@@ -87,6 +87,42 @@ impl Scripts {
         }
 
         Ok(scripts)
+    }
+
+    /// Determine the type of script using a path that is one of the script.
+    ///
+    /// Useful in loops.
+    ///
+    /// ```
+    /// // Older excerpt from src/cli/commands/install.rs
+    ///
+    /// for script in uninst_scripts {
+    ///     let const_val = Scripts::from_file(&script);
+    ///
+    ///     let pre_uninstall_contents = read_to_string(script.clone())?;
+    ///     if Path::new(&script).exists() {
+    ///         project_meta_file.write_all(
+    ///             Meta::get_setting_from_key_and_value(&const_val, &pre_uninstall_contents)
+    ///                 .as_bytes(),
+    ///         )?
+    ///     }
+    /// }
+    /// ````
+    pub fn from_file(path: &str) -> String {
+        let types = [
+            Self::PREINST,
+            Self::POSTINST,
+            Self::PREUNINST,
+            Self::POSTUNINST,
+        ];
+
+        for script_type in types {
+            if path.ends_with(script_type) {
+                return script_type.to_string();
+            }
+        }
+
+        String::new()
     }
 
     /// Determines if a file path is a script.
@@ -293,6 +329,52 @@ impl Meta {
             .trim_start_matches(string_prior_to_value)
             .trim()
             .to_string()
+    }
+
+    /// Make a formatted setting from a key and value.
+    ///
+    /// ```
+    /// let key = Categories::ARCH;
+    /// let value = "x86_64";
+    ///
+    /// // Setting: `ARCH = x86_64`
+    /// let setting = Meta::get_setting_from_key_and_value(key, value);
+    ///
+    /// assert_eq!("ARCH = x86_64".to_string(), setting)
+    /// ```
+    pub fn get_setting_from_key_and_value(key: &str, value: &str) -> String {
+        format!("{key} = {value}")
+    }
+
+    /// Write a setting to a file, usually a metadata file or build config
+    ///
+    /// ```
+    /// let file = "./path/to/file";
+    ///
+    /// // Setting: `ARCH = x86_64`
+    /// let key = Categories::ARCH;
+    /// let value = "x86_64";
+    ///
+    /// let append = true;
+    ///
+    /// Meta::write_config(file, key, value, append)?;
+    ///
+    /// // `ARCH = x86_64` should be written to `./path/to/file`
+    /// ```
+    #[allow(unused)]
+    pub fn write_config(
+        config_path: &str,
+        key: &str,
+        value: &str,
+        append: bool,
+    ) -> Result<(), Error> {
+        let setting = Self::get_setting_from_key_and_value(key, value);
+
+        let mut config = OpenOptions::new().append(append).open(config_path)?;
+
+        config.write_all(setting.as_bytes())?;
+
+        Ok(())
     }
 
     /// Create the contents of the spf package metadata.
