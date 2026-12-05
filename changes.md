@@ -58,6 +58,7 @@ These are changes that mainly affect people developing or building spf.
 - spf is now built using `clang` and `mold`
 - A few optimizations were added in [Cargo.toml](Cargo.toml) to speed up compile
   times
+- The spf binary is now stripped
 
 #### Removed and retired
 
