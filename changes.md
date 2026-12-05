@@ -8,7 +8,7 @@ Waiting for new features? Check out the status of them in these related pages:
 - [TODO list](todo.md)
 
 > [!IMPORTANT]  
-> Last updated: `December 03, 2026 @ 06:01 PM EST`
+> Last updated: `December 05, 2026 @ 11:38 AM EST`
 
 ---
 
@@ -23,6 +23,11 @@ Waiting for new features? Check out the status of them in these related pages:
   desired location
 - Add pre/post install/uninstall scripts that are ran when installing or
   removing a package.
+
+### Removed
+
+- Remove mention(s) of the meta define headers `:::META DEFINE START:::` and
+  `:::META DEFINE END:::`, as they are not needed
 
 ### Changed
 
