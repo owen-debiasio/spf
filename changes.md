@@ -47,19 +47,19 @@ Waiting for new features? Check out the status of them in these related pages:
 
 These are changes that mainly affect people developing or building spf.
 
-### Added
+#### Added
 
 - Dependencies have been added: `nix`, `xz2`
 - There's a new spf sample suite, contains example pre/post install/uninstall
   scripts, example config, example packaged files, and an example spf package.
 
-### Changed
+#### Changed
 
 - spf is now built using `clang` and `mold`
 - A few optimizations were added in [Cargo.toml](Cargo.toml) to speed up compile
   times
 
-### Removed and retired
+#### Removed and retired
 
 - Removed `libs::sys::Env` and `libs::sys::is_root()` in favor of the root
   checking abilities in `nix`
