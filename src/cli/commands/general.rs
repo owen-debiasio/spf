@@ -76,9 +76,7 @@ pub mod template {
     ///
     /// Stored as [`str`]
     static TEMPLATE_CONTENTS: &str = "\
-# Header for project meta
 # NOTE: META MUST BE DEFINED BEFORE PATHS
-:::META DEFINE START:::
 PROJECT_NAME = package
 VERSION = v0.1.0
 DESCRIPTION = Sample config
@@ -92,7 +90,6 @@ POSTINST = ./scripts/preinstallerscript
 
 PREUNINST = ./scripts/preuninstallerscript
 POSTUNINST = ./scripts/postuninstallerscript
-:::META DEFINE END:::
 
 # Paths to file
 # Key:

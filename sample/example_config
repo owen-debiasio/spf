@@ -1,6 +1,4 @@
-# Header for project meta
 # NOTE: META MUST BE DEFINED BEFORE PATHS
-:::META DEFINE START:::
 PROJECT_NAME = spf-example
 VERSION = v0.0.0
 DESCRIPTION = spf package example
@@ -14,7 +12,6 @@ POSTINST = ./sample/scripts/exPOSTINST
 
 PREUNINST = ./sample/scripts/exPREUNINST
 POSTUNINST = ./sample/scripts/exPOSTUNINST
-:::META DEFINE END:::
 
 # Paths to file
 # Key:

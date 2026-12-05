@@ -74,7 +74,6 @@ def intro():
 def determine_spf_metadata(version: str, target: str, arch: str) -> str:
 
     return f"""
-:::META DEFINE START:::
 PROJECT_NAME = spf
 VERSION = {version}
 DESCRIPTION = Simple package manager
@@ -82,7 +81,6 @@ REPOSITORY = https://github.com/owen-debiasio/spf
 LICENSE = gplv3
 AUTHORS = Owen DeBiasio
 ARCH = {arch}
-:::META DEFINE END:::
 
 :::PATH DEFINE START:::
 target/{target}/release/spf:/usr/bin/spf
