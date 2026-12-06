@@ -1,7 +1,7 @@
 # spf - Simple package format
 
-spf is my small side project where I aim to create a packaging format similar to
-`.deb` or `.rpm` packages.
+spf is my small side project where I aim to create my own package manager with
+my own packaging guidelines.
 
 ![spf logo](assets/logo.png "spf logo")
 
