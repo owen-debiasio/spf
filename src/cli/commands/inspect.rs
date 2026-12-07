@@ -111,47 +111,41 @@ impl Inspector {
         Ok(())
     }
 
-    // TODO: Make more efficient
     fn display_info(self) {
-        fn make_unknown_if_empty(thing: String) -> String {
-            if thing.is_empty() {
-                "N/A".to_string()
-            } else {
-                thing
-            }
+        fn make_unknown_if_empty(thing: &str) -> &str {
+            if thing.is_empty() { "N/A" } else { thing }
         }
 
         let package = self.metadata;
 
-        println!("\nName: {}", make_unknown_if_empty(package.name));
-        println!("Version: {}", make_unknown_if_empty(package.version));
-        println!(
-            "Description: {}",
-            make_unknown_if_empty(package.description)
-        );
-        println!("Repository: {}", make_unknown_if_empty(package.repository));
-        println!("License: {}", make_unknown_if_empty(package.license));
-        println!("Author(s): {}", make_unknown_if_empty(package.authors));
-        println!("Architecture: {}", make_unknown_if_empty(package.arch));
+        let fields = [
+            ("Name", package.name),
+            ("Version", package.version),
+            ("Description", package.description),
+            ("Repository", package.repository),
+            ("License", package.license),
+            ("Author(s)", package.authors),
+            ("Architecture", package.arch),
+        ];
+
+        for (cat, data) in fields {
+            println!("{cat}: {}", make_unknown_if_empty(&data))
+        }
+
         println!("Scripts:");
 
-        println!(
-            "    Pre-Install: {}",
-            make_unknown_if_empty(package.scripts.pre_install)
-        );
-        println!(
-            "    Post-Install: {}",
-            make_unknown_if_empty(package.scripts.post_install)
-        );
+        let scripts = package.scripts;
 
-        println!(
-            "    Pre-Uninstall: {}",
-            make_unknown_if_empty(package.scripts.pre_uninstall)
-        );
-        println!(
-            "    Post-Uninstall: {}",
-            make_unknown_if_empty(package.scripts.post_uninstall)
-        );
+        let script_fields = [
+            ("Pre-Install", scripts.pre_install),
+            ("Post-Install", scripts.post_install),
+            ("Pre-Uninstall", scripts.pre_uninstall),
+            ("Post-Uninstall", scripts.post_uninstall),
+        ];
+
+        for (type_, data) in script_fields {
+            println!("    {type_}: {}", make_unknown_if_empty(&data))
+        }
     }
 }
 
@@ -182,7 +176,7 @@ pub fn inspect(input: String) -> Result<(), Error> {
     }
 
     if *IN_DEBUG_MODE {
-        println!("{inspector:#?}");
+        println!("\n{inspector:#?}");
     } else {
         inspector.display_info();
     }
