@@ -1,7 +1,7 @@
 # spf Roadmap
 
 > [!IMPORTANT]  
-> Last updated: `December 04, 2026 @ 4:55 PM EST`
+> Last updated: `December 07, 2026 @ 4:00 PM EST`
 
 Here's an idea list that I've thrown together of things I want to add/change
 over time. These are only IDEAS and are not guaranteed to be implemented.
@@ -35,15 +35,17 @@ dropped out of the list at any point.
 
 <!-- markdownlint-disable MD013 -->
 
-| Feature                                                                        | Priority  | Due Date (version) |
-| ------------------------------------------------------------------------------ | --------- | ------------------ |
-| Unit Tests (via `cargo test`)                                                  | Undecided | v1.0.0             |
-| Add a `.toml` configuration system for spf cli                                 | Undecided | v1.0.0             |
-| Ability to install packages through a remote repository                        | Undecided | v1.0.0             |
-| Make the spf libraries and the cli separate workspaces                         | Undecided | v1.0.0             |
-| Remote package repository support (Ubuntu PPA, AUR, Cargo)                     | NaN       | NaN                |
-| Intel x86_64 and M-series Apple Silicon (aarch64) MacOS support                | NaN       | NaN                |
-| GUI Package install tool (GTK4)                                                | NaN       | NaN                |
-| Make a spf local package installer and a package retriever (like apt and dpkg) | NaN       | NaN                |
+| Feature                                                                                     | Priority  | Due Date (version) |
+| ------------------------------------------------------------------------------------------- | --------- | ------------------ |
+| Implement custom spf errors (via something like `error.rs`) for libraries, `anyhow` for CLI | Undecided | v1.0.0             |
+| Unit Tests (via `cargo test`)                                                               | Undecided | v1.0.0             |
+| Add a `.toml` configuration system for spf cli                                              | Undecided | v1.0.0             |
+| Ability to install packages through a remote repository                                     | Undecided | v1.0.0             |
+| Remote package installer (likely written in Rust or Python)                                 | Undecided | v1.0.0             |
+| Make the spf libraries, remote package installer, and the cli separate workspaces           | Undecided | v1.0.0             |
+| Remote package repository support (Ubuntu PPA, AUR, Cargo)                                  | NaN       | NaN                |
+| Intel x86_64 and M-series Apple Silicon (aarch64) MacOS support                             | NaN       | NaN                |
+| GUI Package install tool (GTK4)                                                             | NaN       | NaN                |
+| Make a spf local package installer and a package retriever (like apt and dpkg)              | NaN       | NaN                |
 
 <!-- markdownlint-enable MD013 -->
