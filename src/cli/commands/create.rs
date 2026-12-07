@@ -14,7 +14,7 @@ use std::{
 
 use crate::{
     cli::args::IN_DEBUG_MODE,
-    libs::spf::{
+    libs::{
         metadata::{Meta, PackagedPaths},
         package::Package,
     },

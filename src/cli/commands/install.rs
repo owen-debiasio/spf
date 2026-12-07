@@ -8,7 +8,7 @@ use self_replace::self_replace;
 use semver::Version;
 
 use std::{
-    env::{consts::ARCH, temp_dir},
+    env::{consts::ARCH, current_exe, temp_dir},
     fs::{OpenOptions, copy, create_dir_all, read_to_string, remove_dir_all, remove_file},
     io::{
         Error,
@@ -19,13 +19,13 @@ use std::{
 };
 
 use crate::{
-    cli::args::{IN_DEBUG_MODE, USING_AUTO_CONFIRM, args_contains},
+    cli::{
+        args::{IN_DEBUG_MODE, USING_AUTO_CONFIRM, args_contains},
+        utils::SUPPORTED_ARCHS,
+    },
     libs::{
-        spf::{
-            metadata::{Categories, Meta, PACKAGE_INSTALL_PATH, PackagedPaths, Scripts},
-            package::Package,
-        },
-        sys::{SUPPORTED_ARCHS, get_binary_path},
+        metadata::{Categories, Meta, PACKAGE_INSTALL_PATH, PackagedPaths, Scripts},
+        package::Package,
     },
 };
 
@@ -199,7 +199,7 @@ impl Installer {
 
                 // Replace the spf binary to prevent crashes. For some shitty reason
                 // it will crash otherwise. Don't ask me.
-                let spf_binary_path = get_binary_path();
+                let spf_binary_path = current_exe()?.to_string_lossy().to_string();
                 if *path == spf_binary_path && Path::new(&spf_binary_path).exists() {
                     self_replace(path)?;
                 }

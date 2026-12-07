@@ -17,11 +17,18 @@ use glob::glob;
 
 use crate::{
     cli::args::IN_DEBUG_MODE,
-    libs::spf::{
+    libs::{
         metadata::{Meta, PACKAGE_INSTALL_PATH, Scripts},
         package::Package,
     },
 };
+
+/// A list of supported architectures.
+///
+/// Entry `universal` means to work on any system.
+///
+/// Stored as [[`str`]; 5]
+pub static SUPPORTED_ARCHS: [&str; 5] = ["universal", "x86", "x86_64", "arm", "aarch64"];
 
 impl Package {
     /// Determines the install location of a package using the package name.

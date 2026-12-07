@@ -5,7 +5,7 @@
 
 use std::io::Error;
 
-use crate::{cli::args::IN_DEBUG_MODE, libs::spf::package::Package};
+use crate::{cli::args::IN_DEBUG_MODE, libs::package::Package};
 
 pub fn list_packages(optional_string: &str) -> Result<(), Error> {
     let packages = Package::get_installed_names()?;

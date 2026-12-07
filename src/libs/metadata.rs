@@ -4,7 +4,7 @@
 //! Copyright (C) 2026 Owen Debiasio <owen.debiasio@gmail.com>
 //! SPDX-License-Identifier: GPL-3.0-or-later
 
-use crate::{VERSION, libs::spf::package::Package};
+use crate::{VERSION, libs::package::Package};
 use std::{
     fs::{OpenOptions, read_to_string, remove_dir_all},
     io::{Error, ErrorKind, Write},

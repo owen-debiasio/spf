@@ -5,6 +5,7 @@
 
 use std::{
     collections::HashSet,
+    env::current_exe,
     fs::{remove_dir_all, remove_file},
     io::{
         Error,
@@ -16,10 +17,7 @@ use std::{
 
 use crate::{
     cli::args::{IN_DEBUG_MODE, USING_AUTO_CONFIRM},
-    libs::{
-        spf::{metadata::Scripts, package::Package},
-        sys::get_binary_path,
-    },
+    libs::{metadata::Scripts, package::Package},
 };
 
 use nix::unistd::Uid;
@@ -143,7 +141,7 @@ impl Remover {
                 if path_as_path.is_dir() {
                     remove_dir_all(path)?;
                 } else {
-                    if path == get_binary_path() {
+                    if path == current_exe()?.to_string_lossy() {
                         self_replace(path.clone())?;
                     }
 

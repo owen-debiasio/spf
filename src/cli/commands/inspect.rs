@@ -13,7 +13,7 @@ use std::{
 
 use crate::{
     cli::args::IN_DEBUG_MODE,
-    libs::spf::{
+    libs::{
         metadata::{Categories, Meta, Scripts},
         package::Package,
     },

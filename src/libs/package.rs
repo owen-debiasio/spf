@@ -14,7 +14,7 @@ use std::{
 
 use tar::{Archive, Builder};
 
-use crate::libs::spf::metadata::{Categories, Meta, PackagedPaths, Scripts};
+use crate::libs::metadata::{Categories, Meta, PackagedPaths, Scripts};
 
 /// Implementation of an spf package
 #[derive(Clone, Debug)]

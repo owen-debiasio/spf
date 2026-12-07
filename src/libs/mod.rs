@@ -1,7 +1,7 @@
-//! Shared utilities to use within the spf cli
+//! Shared spf-related libraries to read, manage and create packages
 //!
 //! Copyright (C) 2026 Owen Debiasio <owen.debiasio@gmail.com>
 //! SPDX-License-Identifier: GPL-3.0-or-later
 
-pub mod spf;
-pub mod sys;
+pub mod metadata;
+pub mod package;

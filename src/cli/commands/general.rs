@@ -11,7 +11,7 @@ use std::{
     path::Path,
 };
 
-use crate::libs::spf::package::Package;
+use crate::libs::package::Package;
 
 pub fn extractor(package_path: &str, mut output: &str) -> Result<(), Error> {
     let package = Package::from(package_path.to_string());
