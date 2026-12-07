@@ -8,7 +8,7 @@ Waiting for new features? Check out the status of them in these related pages:
 - [TODO list](todo.md)
 
 > [!IMPORTANT]  
-> Last updated: `December 05, 2026 @ 11:38 AM EST`
+> Last updated: `December 07, 2026 @ 10:38 AM EST`
 
 ---
 
@@ -42,6 +42,7 @@ Waiting for new features? Check out the status of them in these related pages:
 - Output feedback displayed when installing a package has been improved to
   better show each step
 - When creating a package config template, more placeholder items are used
+- Command `inspect` has been rewritten (again), with a cleaner output.
 
 ### Developers
 
