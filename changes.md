@@ -60,11 +60,12 @@ These are changes that mainly affect people developing or building spf.
 - A few optimizations were added in [Cargo.toml](Cargo.toml) to speed up compile
   times
 - The spf binary is now stripped
+- `./src/libs` has been cleaned up
 
 #### Removed and retired
 
-- Removed `libs::sys::Env` and `libs::sys::is_root()` in favor of the root
-  checking abilities in `nix`
+- Removed `libs::sys`, and functions and consts inside of it
+- Moved `libs::spf::*` to `libs::*`.
 
 ## v0.8.0
 
