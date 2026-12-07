@@ -8,123 +8,184 @@
 use std::{
     env::temp_dir,
     fs::remove_dir_all,
-    io::{
-        Error,
-        ErrorKind::{InvalidFilename, InvalidInput},
-    },
-    path::Path,
+    io::{Error, ErrorKind::InvalidInput},
 };
 
 use crate::{
     cli::args::IN_DEBUG_MODE,
     libs::spf::{
-        metadata::{Meta, PACKAGE_INSTALL_PATH},
+        metadata::{Categories, Meta, Scripts},
         package::Package,
     },
 };
 
 #[derive(Debug)]
+enum InputType {
+    /// A `.spf` file
+    Spf,
+
+    /// Identified using the installed package name
+    Installed,
+
+    /// Could be /usr/share/spf/package/<package>, a package build
+    /// file, or a metadata file. This is the default.
+    MetadataConfig,
+}
+
+#[derive(Debug)]
 struct Inspector {
-    meta_path: String,
-    remove_extracted: bool,
-    extracted_path: String,
-    constructed_meta: String,
-    initial_metadata: Meta,
-    paths: String,
+    type_: InputType,
+    input: String,
+    metadata: Categories,
 }
 
 impl Inspector {
-    fn load(package: &str) -> Result<Self, Error> {
-        let loaded_package = Package::from(package.to_string());
+    fn initialize(input: String) -> Self {
+        Self {
+            // Checks metadata if all else fails
+            type_: InputType::MetadataConfig,
+            input,
+            metadata: Categories::new(),
+        }
+    }
 
-        let mut remove_extracted = false;
-
-        let temp_dir = temp_dir().to_string_lossy().to_string();
-
-        let extracted_path = format!("{temp_dir}/{}", loaded_package.as_extracted().package_path);
-
-        let meta_path = if (package.starts_with(PACKAGE_INSTALL_PATH) || package.ends_with("/META"))
-            && Path::new(package).exists()
-        {
-            package.to_string()
-        } else if loaded_package.is_spf_package() {
-            loaded_package.extract(&temp_dir)?;
-
-            remove_extracted.toggle();
-
-            format!("{extracted_path}/META")
-        } else if Package::from_installed(package.to_string())?.is_already_installed() {
-            format!("{PACKAGE_INSTALL_PATH}/{package}")
+    fn determine_type(&mut self) -> Result<(), Error> {
+        self.type_ = if Package::from(self.input.clone()).is_spf_package() {
+            InputType::Spf
+        } else if Package::from_installed(self.input.clone())?.is_already_installed() {
+            InputType::Installed
         } else {
-            return Err(Error::from(InvalidFilename));
+            InputType::MetadataConfig
         };
 
-        Ok(Self {
-            meta_path,
-            remove_extracted,
-            extracted_path,
-            constructed_meta: String::new(),
-            initial_metadata: Meta::new(),
-            paths: String::new(),
-        })
+        Ok(())
     }
 
-    fn prep_meta(&mut self) -> Result<(), Error> {
-        let initial_metadata = Meta::from(&self.meta_path)?;
+    fn gather_info(&mut self) -> Result<(), Error> {
+        // Heads up, code ahead is shit so proceed with caution
+        // TODO: Fix shit
+        match self.type_ {
+            InputType::Spf => {
+                let package = Package::from(self.input.clone());
 
-        self.constructed_meta =
-            Meta::construct_contents(initial_metadata.categories.to_owned()).join("\n");
-        self.initial_metadata = initial_metadata;
+                let extract_path = &format!(
+                    "{}/{}",
+                    temp_dir().to_string_lossy(),
+                    package.as_extracted().package_path
+                );
+
+                package.extract(&temp_dir().to_string_lossy())?;
+
+                self.metadata = Categories::from(Meta::from(&format!("{extract_path}/META"))?);
+
+                remove_dir_all(extract_path)?;
+
+                let scripts = Scripts::from_package(package.clone())?;
+
+                self.metadata.scripts = scripts;
+            }
+            InputType::Installed => {
+                let package = Package::from_installed(self.input.clone())?;
+                self.metadata = package.metadata;
+
+                self.metadata.scripts = Scripts::from_meta(Meta::from(&package.package_path)?)
+            }
+            InputType::MetadataConfig => {
+                let meta = Meta::from(&self.input)?;
+
+                self.metadata = Categories::from(meta.clone());
+
+                self.metadata.scripts = Scripts::from_meta(meta)
+            }
+        }
+
+        // If nothing was assigned at all, it's a near-guarenteed chance it's
+        // an invalid input
+        if self.metadata == Categories::new() {
+            return Err(Error::new(
+                InvalidInput,
+                "This doesn't look like a metadata/package config file, spf package, or installed package.",
+            ));
+        }
 
         Ok(())
     }
 
-    fn prep_paths(&mut self) -> Result<(), Error> {
-        let collected_paths = if self.remove_extracted {
-            let packaged_paths = Package::from(self.extracted_path.clone()).get_packaged_fs();
+    // TODO: Make more efficient
+    fn display_info(self) {
+        fn make_unknown_if_empty(thing: String) -> String {
+            if thing.is_empty() {
+                "N/A".to_string()
+            } else {
+                thing
+            }
+        }
 
-            remove_dir_all(&self.extracted_path)?;
+        let package = self.metadata;
 
-            packaged_paths
-        } else {
-            Ok(self.initial_metadata.get_paths())
-        }?
-        .join("\n");
+        println!("\nName: {}", make_unknown_if_empty(package.name));
+        println!("Version: {}", make_unknown_if_empty(package.version));
+        println!(
+            "Description: {}",
+            make_unknown_if_empty(package.description)
+        );
+        println!("Repository: {}", make_unknown_if_empty(package.repository));
+        println!("License: {}", make_unknown_if_empty(package.license));
+        println!("Author(s): {}", make_unknown_if_empty(package.authors));
+        println!("Architecture: {}", make_unknown_if_empty(package.arch));
+        println!("Scripts:");
 
-        self.paths = collected_paths
-            .replace(&self.extracted_path, "")
-            .replace("/META", "")
-            .trim_start()
-            .to_string();
+        println!(
+            "    Pre-Install: {}",
+            make_unknown_if_empty(package.scripts.pre_install)
+        );
+        println!(
+            "    Post-Install: {}",
+            make_unknown_if_empty(package.scripts.post_install)
+        );
 
-        Ok(())
+        println!(
+            "    Pre-Uninstall: {}",
+            make_unknown_if_empty(package.scripts.pre_uninstall)
+        );
+        println!(
+            "    Post-Uninstall: {}",
+            make_unknown_if_empty(package.scripts.post_uninstall)
+        );
     }
 }
 
-pub fn inspect(package: &str) -> Result<(), Error> {
-    if package.is_empty() {
-        eprintln!("Please provide an extracted package, metadata file, or .spf file.");
+pub fn inspect(input: String) -> Result<(), Error> {
+    if input.is_empty() {
+        eprintln!("Please provide something to inspect!");
         return Err(Error::from(InvalidInput));
     }
 
-    println!("Loading package '{package}'...");
+    println!("Loading '{input}'...");
 
-    let mut loaded_package = match Inspector::load(package) {
-        Ok(loaded) => loaded,
-        Err(err) => {
-            eprintln!("\nFailed to inspect '{package}': {err}");
-            return Err(err);
-        }
-    };
+    let mut inspector = Inspector::initialize(input.clone());
 
-    loaded_package.prep_meta()?;
-    println!("\nInstalled metadata:\n{}", loaded_package.constructed_meta);
-
-    loaded_package.prep_paths()?;
-    println!("\nInstalled paths:\n{}", loaded_package.paths);
+    if inspector.determine_type().is_err() {
+        inspector.type_ = InputType::MetadataConfig
+    }
 
     if *IN_DEBUG_MODE {
-        println!("DEBUG: loaded package: {loaded_package:#?}")
+        println!("DEBUG: Type of {input}: {:#?}", inspector.type_)
     }
+
+    match inspector.gather_info() {
+        Ok(info) => info,
+        Err(err) => {
+            eprintln!("\nFailed to inspect '{input}': {err}");
+            return Err(err);
+        }
+    }
+
+    if *IN_DEBUG_MODE {
+        println!("{inspector:#?}");
+    } else {
+        inspector.display_info();
+    }
+
     Ok(())
 }

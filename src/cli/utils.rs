@@ -69,12 +69,12 @@ impl Package {
     pub fn from_installed(name: String) -> Result<Self, Error> {
         let installed_path = format!("{PACKAGE_INSTALL_PATH}{name}");
 
-        if !Path::new(&installed_path).exists() {
-            return Err(Error::new(
-                NotFound,
-                format!("Package not installed: {name}"),
-            ));
-        }
+        // if !Path::new(&installed_path).exists() {
+        //     return Err(Error::new(
+        //         NotFound,
+        //         format!("Package not installed: {name}"),
+        //     ));
+        // }
 
         let metadata = Meta::from(&installed_path)?.categories;
 

@@ -118,7 +118,7 @@ fn parse_spf_cli(collected_args: Args) -> Result<(), Error> {
 
         "template" => gen_meta_template(collected_args.second)?,
 
-        "inspect" => inspect(&collected_args.second)?,
+        "inspect" => inspect(collected_args.second)?,
 
         _ => {
             let flags = collected_args.flags;

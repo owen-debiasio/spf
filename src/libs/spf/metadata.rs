@@ -15,7 +15,7 @@ use std::{
 pub static PACKAGE_INSTALL_PATH: &str = "/usr/share/spf/packages/";
 
 /// Constructs the definitions of paths of package scripts
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, PartialEq)]
 pub struct Scripts {
     pub pre_install: String,
     pub post_install: String,
@@ -61,18 +61,19 @@ impl Scripts {
     ///
     /// assert_eq!("test/PREINST", scripts.pre_install)
     /// ```
-    #[allow(unused)]
-    pub fn from(package: Package) -> Result<Self, Error> {
-        if package.is_spf_package() {
+    pub fn from_package(package: Package) -> Result<Self, Error> {
+        let package_path = if package.is_spf_package() {
             package.extract(".")?;
-        }
+            &package.as_extracted().package_path
+        } else {
+            &package.package_path
+        };
 
-        let package_extracted = &package.as_extracted().package_path;
         let mut scripts = Self::new();
 
-        for path in Package::from(package_extracted.clone()).get_packaged_fs()? {
+        for path in Package::from(package_path.clone()).get_packaged_fs()? {
             if Scripts::file_is_script(path.clone()) {
-                match path.trim_start_matches(&format!("{package_extracted}/")) {
+                match path.trim_start_matches(&format!("{package_path}/")) {
                     Self::PREINST => scripts.pre_install = path.clone(),
                     Self::POSTINST => scripts.post_install = path.clone(),
                     Self::PREUNINST => scripts.pre_uninstall = path.clone(),
@@ -82,11 +83,20 @@ impl Scripts {
             }
         }
 
-        if Path::new(package_extracted).exists() {
-            remove_dir_all(package_extracted)?;
+        if Path::new(package_path).exists() {
+            remove_dir_all(package_path)?;
         }
 
         Ok(scripts)
+    }
+
+    pub fn from_meta(meta: Meta) -> Self {
+        Self {
+            pre_install: meta.load_value(Self::PREINST),
+            post_install: meta.load_value(Self::POSTINST),
+            pre_uninstall: meta.load_value(Self::PREUNINST),
+            post_uninstall: meta.load_value(Self::POSTUNINST),
+        }
     }
 
     /// Determine the type of script using a path that is one of the script.
@@ -145,7 +155,7 @@ impl Scripts {
 /// These are the available categories for `spf` packages.
 ///
 /// Every entry is stored as [`String`], and is public.
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, PartialEq)]
 pub struct Categories {
     /// Package name
     pub name: String,
@@ -264,6 +274,7 @@ pub struct Meta {
 
 impl Meta {
     /// Create a new metadata instance
+    #[allow(unused)]
     pub const fn new() -> Self {
         Self {
             contents: String::new(),

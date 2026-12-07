@@ -66,6 +66,7 @@ impl Package {
     /// let package_path = String::from("test/spf.spf");
     /// let package = Package::from(package_path)?;
     /// ```
+    /// TODO: Make this retrieve the package information and metadata
     pub fn from(package_path: String) -> Self {
         Self {
             name: String::new(),
@@ -175,6 +176,7 @@ impl Package {
         path.extension()
             .is_some_and(|ext| ext.eq_ignore_ascii_case("spf"))
             && path.is_file()
+            && path.exists()
     }
 }
 
