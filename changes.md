@@ -44,6 +44,10 @@ Waiting for new features? Check out the status of them in these related pages:
 - When creating a package config template, more placeholder items are used
 - Command `inspect` has been rewritten (again), with a cleaner output.
 
+### Fixed
+
+- Command description for command `extract` being the same as command `inspect`
+
 ### Developers
 
 These are changes that mainly affect people developing or building spf.
