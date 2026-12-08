@@ -1,7 +1,7 @@
 # spf TODO
 
 > [!IMPORTANT]  
-> Last updated: `December 07, 2026 @ 03:57 AM EST`
+> Last updated: `December 08, 2026 @ 09:14 AM EST`
 
 Related:
 
@@ -20,7 +20,6 @@ Related:
 | Task                                                              | Location                              | Status      | Priority | Due Date |
 | ----------------------------------------------------------------- | ------------------------------------- | ----------- | -------- | -------- |
 | Optimize and remove unneeded code                                 | `cli::commands::inspect::gather_info` | Not Started | N/A      | v0.9.0   |
-| Make this retrieve the package information and metadata           | `libs::package::Package::from`        | Not Started | N/A      | v0.9.0   |
 | Make shell configurable to run pre/post install/uninstall scripts | `cli::utils`                          | Not Started | N/A      | v1.0.0   |
 
 <!-- markdownlint-enable MD013 -->
