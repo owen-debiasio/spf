@@ -149,7 +149,7 @@ fn available_commands() {
           list       <(optional) string to match>          List installed packages\n  \
           template   <(optional) destination>              Generate package metadata template\n  \
           inspect    <package>                             Inspect metadata of a package\n  \
-          extract    <package> <(optional) destination>    Inspect metadata of a package
+          extract    <package> <(optional) destination>    Extract a package to a location
         \n\
         Available options:\n\n \
           --version        Display spf version\n \
