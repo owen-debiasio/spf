@@ -78,7 +78,7 @@ impl Scripts {
                     Self::POSTINST => scripts.post_install = path.clone(),
                     Self::PREUNINST => scripts.pre_uninstall = path.clone(),
                     Self::POSTUNINST => scripts.post_uninstall = path.clone(),
-                    _ => (),
+                    _ => continue,
                 }
             }
         }
@@ -453,7 +453,6 @@ pub struct PackagedPaths {
     pub packaged_paths: String,
 }
 
-#[allow(unused)]
 impl PackagedPaths {
     /// The header that starts the section in a package builder files
     /// that defines the paths.
@@ -464,6 +463,8 @@ impl PackagedPaths {
     pub const END_HEADER: &str = ":::PATH DEFINE END:::";
 
     /// New instance of [`PackagedPaths`]
+    ///
+    #[allow(unused)]
     pub const fn new() -> Self {
         Self {
             source: String::new(),
