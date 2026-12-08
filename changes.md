@@ -8,7 +8,7 @@ Waiting for new features? Check out the status of them in these related pages:
 - [TODO list](todo.md)
 
 > [!IMPORTANT]  
-> Last updated: `December 07, 2026 @ 10:38 AM EST`
+> Last updated: `December 08, 2026 @ 09:14 AM EST`
 
 ---
 
@@ -65,6 +65,8 @@ These are changes that mainly affect people developing or building spf.
   times
 - The spf binary is now stripped
 - `./src/libs` has been cleaned up
+- `Package::from_path()` has been given the new purpose of loading and storing
+  the path of the package only.
 
 #### Removed and retired
 
