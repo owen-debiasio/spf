@@ -69,7 +69,7 @@ impl Installer {
             post_uninstall: make_extracted_path(Scripts::POSTUNINST),
         };
 
-        for path in Package::from(extracted_path.clone()).get_packaged_fs()? {
+        for path in Package::from_path(extracted_path.clone()).get_packaged_fs()? {
             let found_path = path.trim_start_matches(&extracted_path).to_string();
 
             if found_path == "/META" {
@@ -238,7 +238,7 @@ pub fn spf_install(package_path: String) -> Result<(), Error> {
 
     println!("Loading package '{package_path}'...\n");
 
-    let package = Package::from(package_path.clone());
+    let package = Package::from_path(package_path.clone());
 
     let mut installer_information = match Installer::load(package) {
         Ok(info) => info,

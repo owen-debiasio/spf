@@ -71,7 +71,7 @@ impl Scripts {
 
         let mut scripts = Self::new();
 
-        for path in Package::from(package_path.clone()).get_packaged_fs()? {
+        for path in Package::from_path(package_path.clone()).get_packaged_fs()? {
             if Scripts::file_is_script(path.clone()) {
                 match path.trim_start_matches(&format!("{package_path}/")) {
                     Self::PREINST => scripts.pre_install = path.clone(),

@@ -60,14 +60,15 @@ impl Package {
         }
     }
 
-    /// Loads an spf package.
+    /// Loads an spf package and stores the path only.
     ///
     /// ```
     /// let package_path = String::from("test/spf.spf");
-    /// let package = Package::from(package_path)?;
+    /// let package = Package::from_path(package_path)?;
+    ///
+    /// assert_eq!(package_path, package.package_path)
     /// ```
-    /// TODO: Make this retrieve the package information and metadata
-    pub fn from(package_path: String) -> Self {
+    pub fn from_path(package_path: String) -> Self {
         Self {
             name: String::new(),
             package_path,

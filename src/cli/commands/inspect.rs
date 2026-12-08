@@ -50,7 +50,7 @@ impl Inspector {
     }
 
     fn determine_type(&mut self) -> Result<(), Error> {
-        self.type_ = if Package::from(self.input.clone()).is_spf_package() {
+        self.type_ = if Package::from_path(self.input.clone()).is_spf_package() {
             InputType::Spf
         } else if Package::from_installed(self.input.clone())?.is_already_installed() {
             InputType::Installed
@@ -66,7 +66,7 @@ impl Inspector {
         // TODO: Fix shit
         match self.type_ {
             InputType::Spf => {
-                let package = Package::from(self.input.clone());
+                let package = Package::from_path(self.input.clone());
 
                 let extract_path = &format!(
                     "{}/{}",
