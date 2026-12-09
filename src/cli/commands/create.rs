@@ -70,6 +70,13 @@ pub fn create(package_config: String, mut output_location: String) -> Result<(),
 
         let path = PackagedPaths::from_formatted(path);
 
+        for path in [&path.source, &path.dest] {
+            if path.contains(':') {
+                eprintln!("Path '{path}' must not contain a colon (\":\")!");
+                return Err(Error::from(InvalidInput));
+            }
+        }
+
         package.add_path(path.source, path.dest)
     }
 
