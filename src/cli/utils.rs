@@ -18,7 +18,7 @@ use glob::glob;
 use crate::{
     cli::args::IN_DEBUG_MODE,
     libs::{
-        metadata::{Meta, PACKAGE_INSTALL_PATH, Scripts},
+        metadata::{Categories, Meta, PACKAGE_INSTALL_PATH, Scripts},
         package::Package,
     },
 };
@@ -74,15 +74,15 @@ impl Package {
     /// assert_eq!(package_name, installed_package.metadata.name)
     /// ```
     pub fn from_installed(name: String) -> Result<Self, Error> {
-        let installed_path = format!("{PACKAGE_INSTALL_PATH}{name}");
-
-        let metadata = Meta::from(&installed_path)?.categories;
-
-        let mut package = Self::new(name);
-
-        package.set_metadata(metadata);
+        let mut package = Package {
+            name,
+            package_path: String::new(),
+            metadata: Categories::new(),
+            paths: Vec::new(),
+        };
 
         package.package_path = package.get_install_location();
+        package.metadata = Meta::from(&package.package_path)?.categories;
 
         for path in package.get_installed_paths()? {
             package.paths.push(path);
