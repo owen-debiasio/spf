@@ -74,7 +74,7 @@ impl Package {
     /// assert_eq!(package_name, installed_package.metadata.name)
     /// ```
     pub fn from_installed(name: String) -> Result<Self, Error> {
-        let mut package = Package {
+        let mut package = Self {
             name,
             package_path: String::new(),
             metadata: Categories::new(),
