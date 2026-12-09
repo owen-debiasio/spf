@@ -17,14 +17,6 @@ pub fn list_packages(optional_string: &str) -> Result<(), Error> {
     let mut packages_found = 0;
 
     for installed in packages {
-        if !installed.contains(optional_string) {
-            if *IN_DEBUG_MODE {
-                println!("DEBUG: '{installed}' does not contain '{optional_string}', skipping...")
-            }
-
-            continue;
-        }
-
         let metadata = Package::from_installed(installed.clone())?.metadata;
 
         if *IN_DEBUG_MODE {
