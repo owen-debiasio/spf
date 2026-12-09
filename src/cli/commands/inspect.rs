@@ -155,7 +155,7 @@ pub fn inspect(input: String) -> Result<(), Error> {
         return Err(Error::from(InvalidInput));
     }
 
-    println!("Loading '{input}'...");
+    println!("Loading '{input}'...\n");
 
     let mut inspector = Inspector::initialize(input.clone());
 
@@ -170,7 +170,7 @@ pub fn inspect(input: String) -> Result<(), Error> {
     match inspector.gather_info() {
         Ok(info) => info,
         Err(err) => {
-            eprintln!("\nFailed to inspect '{input}': {err}");
+            eprintln!("Failed to inspect '{input}': {err}");
             return Err(err);
         }
     }
