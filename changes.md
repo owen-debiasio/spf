@@ -8,7 +8,7 @@ Waiting for new features? Check out the status of them in these related pages:
 - [TODO list](todo.md)
 
 > [!IMPORTANT]  
-> Last updated: `December 09, 2026 @ 12:10 PM EST`
+> Last updated: `December 09, 2026 @ 02:01 PM EST`
 
 ---
 
@@ -26,8 +26,10 @@ Waiting for new features? Check out the status of them in these related pages:
 
 ### Removed
 
-- Remove mention(s) of the meta define headers `:::META DEFINE START:::` and
+- Mention(s) of the meta define headers `:::META DEFINE START:::` and
   `:::META DEFINE END:::`, as they are not needed
+- Debug message in command `list` that lets the user know the found package
+  doesn't contain the entered string
 
 ### Changed
 
