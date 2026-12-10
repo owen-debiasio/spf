@@ -7,7 +7,7 @@
 use std::{
     io::{
         Error,
-        ErrorKind::{InvalidInput, NotFound},
+        ErrorKind::{InvalidData, InvalidInput},
     },
     path::Path,
     process::{Command, Stdio},
@@ -18,7 +18,7 @@ use glob::glob;
 use crate::{
     cli::args::IN_DEBUG_MODE,
     libs::{
-        metadata::{Categories, Meta, PACKAGE_INSTALL_PATH, Scripts},
+        metadata::{Meta, PACKAGE_INSTALL_PATH, Scripts},
         package::Package,
     },
 };
@@ -54,13 +54,7 @@ impl Package {
     /// let installed_paths = package.get_installed_paths()?;
     /// ```
     pub fn get_installed_paths(&self) -> Result<Vec<String>, Error> {
-        let mut paths = Vec::new();
-
-        for path in Meta::from(&self.package_path)?.get_paths() {
-            paths.push(path)
-        }
-
-        Ok(paths)
+        Ok(Meta::from(&self.package_path)?.get_paths())
     }
 
     /// Loads an installed package.
@@ -74,19 +68,12 @@ impl Package {
     /// assert_eq!(package_name, installed_package.metadata.name)
     /// ```
     pub fn from_installed(name: String) -> Result<Self, Error> {
-        let mut package = Self {
-            name,
-            package_path: String::new(),
-            metadata: Categories::new(),
-            paths: Vec::new(),
-        };
+        let mut package = Self::new(name);
 
         package.package_path = package.get_install_location();
         package.metadata = Meta::from(&package.package_path)?.categories;
 
-        for path in package.get_installed_paths()? {
-            package.paths.push(path);
-        }
+        package.paths.extend(package.get_installed_paths()?);
 
         Ok(package)
     }
@@ -129,7 +116,7 @@ impl Package {
                 }
                 Err(err) => {
                     return Err(Error::new(
-                        NotFound,
+                        InvalidData,
                         format!(
                             "Failed to search installed package names using path {meta_path:?}: {err}"
                         ),
@@ -159,9 +146,9 @@ impl Scripts {
     ///
     /// Using raw script code
     /// ```
-    /// let script_file = "echo hi".to_string();
+    /// let code = "echo hi".to_string();
     ///
-    /// Script::run(script_file)?;
+    /// Script::run(code)?;
     /// ```
     pub fn run(script: String) -> Result<(), Error> {
         let std = if *IN_DEBUG_MODE {
@@ -173,20 +160,13 @@ impl Scripts {
         // TODO: Make this configurable in the future
         let mut command = Command::new("bash");
 
-        // Because of some shit I don't understand, I need to use these stupid
-        // ass individual match calls instead. Actually some straight bullshit.
-        // I'll figure this shit out later.
-        if Path::new(&script).exists() {
-            match command.arg(script).stdout(std).status() {
-                Ok(_) => (),
-                Err(err) => return Err(err),
-            }
+        let runner = if Path::new(&script).exists() {
+            command.arg(script)
         } else {
-            match command.args(["-c", &script]).stdout(std).status() {
-                Ok(_) => (),
-                Err(err) => return Err(err),
-            }
+            command.args(["-c", &script])
         };
+
+        runner.stdout(std).status()?;
 
         Ok(())
     }
