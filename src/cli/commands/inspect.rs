@@ -76,13 +76,14 @@ impl Inspector {
 
                 package.extract(&temp_dir().to_string_lossy())?;
 
-                self.metadata = Categories::from(Meta::from(&format!("{extract_path}/META"))?);
+                let meta_res = Meta::from(&format!("{extract_path}/META"));
 
                 remove_dir_all(extract_path)?;
 
-                let scripts = Scripts::from_package(package.clone())?;
+                let meta = meta_res?;
 
-                self.metadata.scripts = scripts;
+                self.metadata = Categories::from(meta);
+                self.metadata.scripts = Scripts::from_package(package)?;
             }
             InputType::Installed => {
                 let package = Package::from_installed(self.input.clone())?;
