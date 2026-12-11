@@ -55,12 +55,12 @@ pub fn create(package_config: String, mut output_location: String) -> Result<(),
         output_location = format!("{}.spf", package_metadata.categories.name);
     }
 
-    let mut package = Package::new(package_metadata.categories.name.clone());
+    let mut package = Package::new(&package_metadata.categories.name);
 
-    package.set_metadata(package_metadata.categories.clone());
+    package.set_metadata(&package_metadata.categories);
 
     if !output_location.is_empty() {
-        package.set_output_location(output_location.clone())
+        package.set_output_location(&output_location)
     }
 
     println!("    Collecting paths...");
@@ -77,7 +77,7 @@ pub fn create(package_config: String, mut output_location: String) -> Result<(),
             }
         }
 
-        package.add_path(path.source, path.dest)
+        package.add_path(&path.source, &path.dest)
     }
 
     if *IN_DEBUG_MODE {

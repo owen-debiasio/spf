@@ -14,7 +14,7 @@ use std::{
 use crate::libs::package::Package;
 
 pub fn extractor(package_path: &str, mut output: &str) -> Result<(), Error> {
-    let package = Package::from_path(package_path.to_string());
+    let package = Package::from_path(package_path);
 
     if package_path.is_empty() {
         eprintln!("Please provide a package.");

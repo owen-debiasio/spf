@@ -17,7 +17,7 @@ pub fn list_packages(optional_string: &str) -> Result<(), Error> {
     let mut packages_found = 0;
 
     for installed in packages {
-        let metadata = Package::from_installed(installed.clone())?.metadata;
+        let metadata = Package::from_installed(&installed)?.metadata;
 
         if *IN_DEBUG_MODE {
             println!("DEBUG: metadata of '{installed}': {metadata:?}")

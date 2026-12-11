@@ -55,7 +55,7 @@ impl Remover {
         let (mut not_installed_packages, mut installed_packages) = (Vec::new(), Vec::new());
 
         for package in self.provided_packages.clone() {
-            if !Package::new(package.clone()).is_already_installed() {
+            if !Package::new(&package).is_already_installed() {
                 not_installed_packages.push(package);
             } else {
                 installed_packages.push(package);
@@ -98,12 +98,16 @@ impl Remover {
     }
 
     fn remove_installed(&self) -> Result<(), Error> {
-        for package in self.installed.clone() {
+        fn restore_newlines(string: &str) -> String {
+            string.replace("\\n", "\n")
+        }
+
+        for package in &self.installed {
             println!("Removing {package}...");
 
             let package_as_package = Package::from_installed(package)?;
 
-            let scripts = package_as_package.metadata.scripts.clone();
+            let scripts = &package_as_package.metadata.scripts;
 
             if *IN_DEBUG_MODE {
                 println!("DEBUG: Scripts: {scripts:#?}");
@@ -112,7 +116,7 @@ impl Remover {
             if !scripts.pre_uninstall.is_empty() {
                 println!("    Running pre-removal script(s)...");
 
-                match Scripts::run(scripts.pre_uninstall.replace("\\n", "\n")) {
+                match Scripts::run(&restore_newlines(&scripts.post_uninstall)) {
                     Ok(()) => (),
                     Err(err) => {
                         eprintln!(
@@ -126,7 +130,7 @@ impl Remover {
 
             println!("    Removing installed files...");
 
-            for path in package_as_package.clone().paths {
+            for path in &package_as_package.paths {
                 let path_as_path = Path::new(&path);
 
                 if !path_as_path.exists() {
@@ -141,8 +145,8 @@ impl Remover {
                 if path_as_path.is_dir() {
                     remove_dir_all(path)?;
                 } else {
-                    if path == current_exe()?.to_string_lossy() {
-                        self_replace(path.clone())?;
+                    if path == &current_exe()?.to_string_lossy() {
+                        self_replace(path)?;
                     }
 
                     remove_file(path)?;
@@ -152,7 +156,7 @@ impl Remover {
             if !scripts.post_uninstall.is_empty() {
                 println!("    Running post-removal script(s)...");
 
-                match Scripts::run(scripts.post_uninstall.replace("\\n", "\n")) {
+                match Scripts::run(&restore_newlines(&scripts.post_uninstall)) {
                     Ok(()) => (),
                     Err(err) => {
                         eprintln!(

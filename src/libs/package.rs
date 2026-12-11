@@ -49,11 +49,11 @@ impl Package {
     ///
     /// let package = Package::new(name_of_package);
     /// ```
-    pub fn new(name: String) -> Self {
+    pub fn new(name: &str) -> Self {
         let default_output = format!("{name}.spf");
 
         Self {
-            name,
+            name: name.to_string(),
             package_path: default_output,
             metadata: Categories::new(),
             paths: Vec::new(),
@@ -68,10 +68,10 @@ impl Package {
     ///
     /// assert_eq!(package_path, package.package_path)
     /// ```
-    pub fn from_path(package_path: String) -> Self {
+    pub fn from_path(package_path: &str) -> Self {
         Self {
             name: String::new(),
-            package_path,
+            package_path: package_path.to_string(),
             metadata: Categories::new(),
             paths: Vec::new(),
         }
@@ -136,7 +136,7 @@ impl Package {
     /// package.as_extracted().get_packaged_fs()?;
     /// ```
     pub fn get_packaged_fs(&self) -> Result<Vec<String>, Error> {
-        let package_extracted = self.package_path.clone();
+        let package_extracted = &self.package_path;
 
         let collected_paths = match glob(&format!("{package_extracted}/**/*")) {
             Ok(paths) => paths,
@@ -193,8 +193,8 @@ impl Package {
     ///
     /// package.set_metadata(Categories::new());
     /// ```
-    pub fn set_metadata(&mut self, metadata: Categories) {
-        self.metadata = metadata;
+    pub fn set_metadata(&mut self, metadata: &Categories) {
+        self.metadata = metadata.to_owned();
     }
 
     /// Defines the output location of the package.
@@ -206,8 +206,8 @@ impl Package {
     /// let output = String::from("./test_output.spf");
     /// package.set_output_location(output);
     /// ```
-    pub fn set_output_location(&mut self, package_path: String) {
-        self.package_path = package_path;
+    pub fn set_output_location(&mut self, package_path: &str) {
+        self.package_path = package_path.to_string();
     }
 
     /// Adds the definition of source and destination paths.
@@ -219,12 +219,12 @@ impl Package {
     ///
     /// let package = Package::new(name_of_package);
     ///
-    /// let dest = "/dest/file/location".to_string();
-    /// let source = "./source/file".to_string();
+    /// let dest = "/dest/file/location";
+    /// let source = "./source/file";
     ///
     /// package.add_path(source, dest);
     /// ```
-    pub fn add_path(&mut self, source: String, dest: String) {
+    pub fn add_path(&mut self, source: &str, dest: &str) {
         self.paths
             .push(PackagedPaths::from_source_dest(source, dest).packaged_paths);
     }

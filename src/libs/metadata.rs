@@ -61,7 +61,7 @@ impl Scripts {
     ///
     /// assert_eq!("test/PREINST", scripts.pre_install)
     /// ```
-    pub fn from_package(package: Package) -> Result<Self, Error> {
+    pub fn from_package(package: &Package) -> Result<Self, Error> {
         let package_path = if package.is_spf_package() {
             package.extract(".")?;
             &package.as_extracted().package_path
@@ -71,8 +71,8 @@ impl Scripts {
 
         let mut scripts = Self::new();
 
-        for path in Package::from_path(package_path.clone()).get_packaged_fs()? {
-            if Scripts::file_is_script(path.clone()) {
+        for path in &Package::from_path(package_path).get_packaged_fs()? {
+            if Scripts::file_is_script(path) {
                 match path.trim_start_matches(&format!("{package_path}/")) {
                     Self::PREINST => scripts.pre_install = path.clone(),
                     Self::POSTINST => scripts.post_install = path.clone(),
@@ -90,7 +90,7 @@ impl Scripts {
         Ok(scripts)
     }
 
-    pub fn from_meta(meta: Meta) -> Self {
+    pub fn from_meta(meta: &Meta) -> Self {
         Self {
             pre_install: meta.load_value(Self::PREINST),
             post_install: meta.load_value(Self::POSTINST),
@@ -109,7 +109,7 @@ impl Scripts {
     /// for script in uninst_scripts {
     ///     let const_val = Scripts::from_file(&script);
     ///
-    ///     let pre_uninstall_contents = read_to_string(script.clone())?;
+    ///     let pre_uninstall_contents = read_to_string(&script)?;
     ///     if Path::new(&script).exists() {
     ///         project_meta_file.write_all(
     ///             Meta::get_setting_from_key_and_value(&const_val, &pre_uninstall_contents)
@@ -144,7 +144,7 @@ impl Scripts {
     ///
     /// assert!(file_is_script(path))
     /// ```
-    pub fn file_is_script(path: String) -> bool {
+    pub fn file_is_script(path: &str) -> bool {
         path.ends_with(Self::PREINST)
             || path.ends_with(Self::POSTINST)
             || path.ends_with(Self::PREUNINST)
@@ -219,11 +219,11 @@ impl Categories {
     ///     categories: Categories::new(),
     /// };
     ///
-    /// let categories = Categories::from(meta.clone());
+    /// let categories = Categories::from(&meta));
     ///
     /// meta.categories = categories;
     /// ```
-    pub fn from(meta: Meta) -> Self {
+    pub fn from(meta: &Meta) -> Self {
         Self {
             name: meta.load_value(Self::PROJECT_NAME),
             version: meta.load_value(Self::VERSION),
@@ -302,7 +302,7 @@ impl Meta {
             categories: Categories::new(),
         };
 
-        meta.categories = Categories::from(meta.clone());
+        meta.categories = Categories::from(&meta);
 
         Ok(meta)
     }
@@ -477,18 +477,18 @@ impl PackagedPaths {
     /// [`PackagedPaths`].
     ///
     /// ```
-    /// let source = "./source/file".to_string();
-    /// let dest = "/dest/location/file".to_string();
+    /// let source = "./source/file";
+    /// let dest = "/dest/location/file";
     ///
     /// let paths = PackagedPaths::from_source_dest(source, dest);
     ///
     /// assert_eq!(source, paths.source);
     /// assert_eq!(dest, paths.dest);
     /// ```
-    pub fn from_source_dest(source: String, dest: String) -> Self {
+    pub fn from_source_dest(source: &str, dest: &str) -> Self {
         Self {
-            source: source.clone(),
-            dest: dest.clone(),
+            source: source.to_string(),
+            dest: dest.to_string(),
             packaged_paths: Self::into_spf_path(source, dest),
         }
     }
@@ -520,14 +520,14 @@ impl PackagedPaths {
     /// package's config.
     ///
     /// ```
-    /// let source = "./source/path".to_string();
-    /// let dest = "/dest/path".to_string();
+    /// let source = "./source/path";
+    /// let dest = "/dest/path";
     ///
     /// let spf_formatted = PackagePaths::into_spf_path(source, dest);
     ///
     /// assert_eq!(spf_formatted, &format!("{source}:{dest}"));
     /// ```
-    pub fn into_spf_path(source: String, dest: String) -> String {
+    pub fn into_spf_path(source: &str, dest: &str) -> String {
         format!("{source}:{dest}")
     }
 

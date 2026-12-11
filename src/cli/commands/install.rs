@@ -69,7 +69,7 @@ impl Installer {
             post_uninstall: make_extracted_path(Scripts::POSTUNINST),
         };
 
-        for path in Package::from_path(extracted_path.clone()).get_packaged_fs()? {
+        for path in Package::from_path(&extracted_path).get_packaged_fs()? {
             let found_path = path.trim_start_matches(&extracted_path).to_string();
 
             if found_path == "/META" {
@@ -135,7 +135,7 @@ impl Installer {
 
         create_dir_all(PACKAGE_INSTALL_PATH)?;
 
-        let scripts = self.package.metadata.scripts.clone();
+        let scripts = &self.package.metadata.scripts;
 
         if *IN_DEBUG_MODE {
             println!("DEBUG: Scripts: {scripts:#?}");
@@ -143,7 +143,7 @@ impl Installer {
         if Path::new(&scripts.pre_install).exists() {
             println!("    Running pre-install script(s)...");
 
-            match Scripts::run(scripts.pre_install) {
+            match Scripts::run(&scripts.pre_install) {
                 Ok(()) => (),
                 Err(err) => {
                     eprintln!("Failed to run pre-install script(s): {err}");
@@ -162,19 +162,19 @@ impl Installer {
             .append(true)
             .open(installed_package_meta)?;
 
-        for script in [scripts.pre_uninstall, scripts.post_uninstall] {
+        for script in [&scripts.pre_uninstall, &scripts.post_uninstall] {
             if !Path::new(&script).exists() {
                 continue;
             }
 
-            let contents = &read_to_string(script.clone())?.replace("\n", "\\n");
+            let contents = &read_to_string(script)?.replace("\n", "\\n");
 
             project_meta_file.write_all(
                 format!(
                     "\n{}\n",
                     Meta::get_setting_from_key_and_value(
-                        &Scripts::from_file(&script), // Key
-                        contents.trim()               // Value
+                        &Scripts::from_file(script), // Key
+                        contents.trim()              // Value
                     )
                 )
                 .as_bytes(),
@@ -188,7 +188,7 @@ impl Installer {
         for path in &self.package.paths {
             let source_path = format!("{}{path}", self.extracted_path);
 
-            if Scripts::file_is_script(path.clone()) {
+            if Scripts::file_is_script(path) {
                 continue;
             } else if Path::new(&source_path).is_dir() {
                 create_dir_all(path)?
@@ -213,7 +213,7 @@ impl Installer {
         if Path::new(&scripts.post_install).exists() {
             println!("    Running post-install script(s)...");
 
-            match Scripts::run(scripts.post_install) {
+            match Scripts::run(&scripts.post_install) {
                 Ok(()) => (),
                 Err(err) => {
                     eprintln!("Failed to run post-install script(s): {err}");
@@ -238,7 +238,7 @@ pub fn spf_install(package_path: String) -> Result<(), Error> {
 
     println!("Loading package '{package_path}'...\n");
 
-    let package = Package::from_path(package_path.clone());
+    let package = Package::from_path(&package_path);
 
     let mut installer_information = match Installer::load(package) {
         Ok(info) => info,
@@ -332,7 +332,7 @@ impl Package {
             return Ok(InstallStatus::Install);
         }
 
-        let installed = Self::from_installed(self.name.to_owned())
+        let installed = Self::from_installed(&self.name)
             .unwrap_or(self.to_owned())
             .metadata
             .version;

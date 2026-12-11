@@ -40,19 +40,19 @@ struct Inspector {
 }
 
 impl Inspector {
-    fn initialize(input: String) -> Self {
+    fn initialize(input: &str) -> Self {
         Self {
             // Checks metadata if all else fails
             type_: InputType::MetadataConfig,
-            input,
+            input: input.to_string(),
             metadata: Categories::new(),
         }
     }
 
     fn determine_type(&mut self) -> Result<(), Error> {
-        self.type_ = if Package::from_path(self.input.clone()).is_spf_package() {
+        self.type_ = if Package::from_path(&self.input).is_spf_package() {
             InputType::Spf
-        } else if Package::from_installed(self.input.clone())?.is_already_installed() {
+        } else if Package::from_installed(&self.input)?.is_already_installed() {
             InputType::Installed
         } else {
             InputType::MetadataConfig
@@ -66,7 +66,7 @@ impl Inspector {
         // TODO: Fix shit
         match self.type_ {
             InputType::Spf => {
-                let package = Package::from_path(self.input.clone());
+                let package = Package::from_path(&self.input);
 
                 let extract_path = &format!(
                     "{}/{}",
@@ -80,23 +80,21 @@ impl Inspector {
 
                 remove_dir_all(extract_path)?;
 
-                let meta = meta_res?;
-
-                self.metadata = Categories::from(meta);
-                self.metadata.scripts = Scripts::from_package(package)?;
+                self.metadata = Categories::from(&meta_res?);
+                self.metadata.scripts = Scripts::from_package(&package)?;
             }
             InputType::Installed => {
-                let package = Package::from_installed(self.input.clone())?;
+                let package = Package::from_installed(&self.input)?;
                 self.metadata = package.metadata;
 
-                self.metadata.scripts = Scripts::from_meta(Meta::from(&package.package_path)?)
+                self.metadata.scripts = Scripts::from_meta(&Meta::from(&package.package_path)?)
             }
             InputType::MetadataConfig => {
                 let meta = Meta::from(&self.input)?;
 
-                self.metadata = Categories::from(meta.clone());
+                self.metadata = Categories::from(&meta);
 
-                self.metadata.scripts = Scripts::from_meta(meta)
+                self.metadata.scripts = Scripts::from_meta(&meta)
             }
         }
 
@@ -158,7 +156,7 @@ pub fn inspect(input: String) -> Result<(), Error> {
 
     println!("Loading '{input}'...\n");
 
-    let mut inspector = Inspector::initialize(input.clone());
+    let mut inspector = Inspector::initialize(&input);
 
     if inspector.determine_type().is_err() {
         inspector.type_ = InputType::MetadataConfig

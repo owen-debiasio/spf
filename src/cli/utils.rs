@@ -67,7 +67,7 @@ impl Package {
     ///
     /// assert_eq!(package_name, installed_package.metadata.name)
     /// ```
-    pub fn from_installed(name: String) -> Result<Self, Error> {
+    pub fn from_installed(name: &str) -> Result<Self, Error> {
         let mut package = Self::new(name);
 
         package.package_path = package.get_install_location();
@@ -146,11 +146,11 @@ impl Scripts {
     ///
     /// Using raw script code
     /// ```
-    /// let code = "echo hi".to_string();
+    /// let code = "echo hi";
     ///
     /// Script::run(code)?;
     /// ```
-    pub fn run(script: String) -> Result<(), Error> {
+    pub fn run(script: &str) -> Result<(), Error> {
         let std = if *IN_DEBUG_MODE {
             Stdio::inherit()
         } else {
@@ -160,10 +160,10 @@ impl Scripts {
         // TODO: Make this configurable in the future
         let mut command = Command::new("bash");
 
-        let runner = if Path::new(&script).exists() {
+        let runner = if Path::new(script).exists() {
             command.arg(script)
         } else {
-            command.args(["-c", &script])
+            command.args(["-c", script])
         };
 
         runner.stdout(std).status()?;
