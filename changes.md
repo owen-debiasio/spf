@@ -8,7 +8,7 @@ Waiting for new features? Check out the status of them in these related pages:
 - [TODO list](todo.md)
 
 > [!IMPORTANT]  
-> Last updated: `December 09, 2026 @ 02:01 PM EST`
+> Last updated: `December 11, 2026 @ 01:16 PM EST`
 
 ---
 
@@ -16,6 +16,11 @@ Waiting for new features? Check out the status of them in these related pages:
 
 **Full Changelog**:
 <https://github.com/owen-debiasio/spf/compare/v0.8.0...v0.9.0>
+
+Hi all, this update brings many changes, new features, and
+efficiency/performance improvements. The internal changes in this update will be
+laying the ground for new refactors and codebase changes coming next update
+(v1.0.0)!
 
 ### Added
 
