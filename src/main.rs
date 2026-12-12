@@ -78,17 +78,8 @@ fn parse_spf_cli(collected_args: Args) -> Result<(), Error> {
         "install" => spf_install(collected_args.second)?,
 
         "remove" => {
-            // Manually supply args because I hate this. Allows you to
-            // remove multiple packages at once.
-            let mut packages = Vec::new();
-
-            // The first two args that are skipped are `spf remove`. Everything
-            // else after that is a package to check.
-            for package_arg in collected_args.commands.into_iter().skip(1) {
-                packages.push(package_arg);
-            }
-
-            remove_packages(packages)?
+            let packages = collected_args.commands.into_iter().skip(1).collect();
+            remove_packages(packages)?;
         }
 
         "extract" => extractor(&collected_args.second, &collected_args.third)?,
