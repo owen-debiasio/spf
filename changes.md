@@ -8,7 +8,7 @@ Waiting for new features? Check out the status of them in these related pages:
 - [TODO list](todo.md)
 
 > [!IMPORTANT]  
-> Last updated: `December 11, 2026 @ 01:16 PM EST`
+> Last updated: `December 12, 2026 @ 11:01 AM EST`
 
 ---
 
@@ -66,6 +66,10 @@ These are changes that mainly affect people developing or building spf.
 - Dependencies have been added: `nix`, `xz2`
 - There's a new spf sample suite, contains example pre/post install/uninstall
   scripts, example config, example packaged files, and an example spf package.
+- Command `Args::flag_is_passed()`, helps detect if a particular flag is passed
+- Command `Args::from_passed()`, takes all args that are passed (via
+  `Args::return_args()`), and formats them into correct positions in a new
+  struct in `Args`
 
 #### Changed
 
@@ -76,6 +80,8 @@ These are changes that mainly affect people developing or building spf.
 - `./src/libs` has been cleaned up
 - `Package::from_path()` has been given the new purpose of loading and storing
   the path of the package only.
+- Changed how args are used in the cli libraries, user is not affected. All
+  necesarry functions are in the struct `spf::cli::args::Args` now.
 
 #### Removed and retired
 
