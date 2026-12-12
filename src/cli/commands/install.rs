@@ -20,7 +20,7 @@ use std::{
 
 use crate::{
     cli::{
-        args::{IN_DEBUG_MODE, USING_AUTO_CONFIRM, args_contains},
+        args::{Args, IN_DEBUG_MODE, USING_AUTO_CONFIRM},
         utils::SUPPORTED_ARCHS,
     },
     libs::{
@@ -252,7 +252,9 @@ pub fn spf_install(package_path: String) -> Result<(), Error> {
         println!("DEBUG: Installer information:\n{installer_information:#?}")
     }
 
-    if !args_contains("--ignore-arch") && !installer_information.package.metadata.arch_is_compat() {
+    if !Args::flag_is_passed("--ignore-arch")
+        && !installer_information.package.metadata.arch_is_compat()
+    {
         eprintln!(
             "Package architecture: {} doesn't match current system architecture ({ARCH}).\n\
             NOTE: Bypass by passing: `--ignore-arch`",

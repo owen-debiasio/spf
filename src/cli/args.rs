@@ -5,78 +5,6 @@
 
 use std::{env::args, sync::LazyLock};
 
-/// Determine if the args that have been retrieved from [`args_contains`] contains
-/// what the user wants to find (`arg` (as [`str`])).
-///
-/// Returns as bool.
-///
-/// Example: Arg list contains matching input arg:
-/// ```
-/// // Arg list: --arga, argb, -c
-///
-/// let arg_to_find = "argb";
-///
-/// let does_arg_contain = args_contains(arg_to_find);
-///
-/// // Output should be `true`
-/// println!("{does_arg_contain}");
-/// ```
-///
-/// Example: Arg list does not contain input arg:
-/// ```
-/// // Arg list: --arga, argb, -c
-///
-/// let arg_to_find = "abcd";
-///
-/// let does_arg_contain = args_contains(arg_to_find);
-///
-/// // Output should be `false`
-/// println!("{does_arg_contain}");
-/// ```
-pub fn args_contains(arg: &str) -> bool {
-    return_args().contains(&arg.to_string())
-}
-
-/// Returns collected args that have been supplied.
-///
-/// Returns the following types of args:
-///     - "-a"
-///     - "--arg"
-///     - "arg"
-///
-/// Allows you to combine args like this:
-///     `$ spf -a --ard arg -bcd`
-///
-/// Returns as this:
-///     `[spf, -a, -ard, arg, -b, -c, -d]`
-///
-/// Returns as [`Vec<String>`].
-///
-/// ```
-/// let collected_args = return_args();
-/// ```
-pub fn return_args() -> Vec<String> {
-    let mut collected_args = Vec::new();
-
-    for given_arg in args().skip(1) {
-        // If the arg is a normal arg (`--arg`)
-        if given_arg.starts_with("--") {
-            collected_args.push(given_arg);
-
-        // If the arg is a small arg (`-a`)
-        } else if given_arg.starts_with('-') && given_arg != "-" {
-            for character in given_arg.chars().skip(1) {
-                collected_args.push(format!("-{character}"));
-            }
-        // If the arg is a normal arg (`arg`)
-        } else {
-            collected_args.push(given_arg);
-        }
-    }
-
-    collected_args
-}
-
 /// Defines the collected args passed through the CLI.
 ///
 /// All are stored as [`String`].
@@ -103,6 +31,10 @@ pub fn return_args() -> Vec<String> {
 /// ```
 #[derive(Debug, Clone)]
 pub struct Args {
+    /// Everything passed
+    #[allow(unused)]
+    pub all: Vec<String>,
+
     /// Commands, subcommands, etc
     pub commands: Vec<String>,
 
@@ -117,6 +49,110 @@ pub struct Args {
 
     /// Passed arg #3
     pub third: String,
+}
+
+impl Args {
+    /// Returns collected args that have been supplied.
+    ///
+    /// Returns the following types of args:
+    ///     - "-a"
+    ///     - "--arg"
+    ///     - "arg"
+    ///
+    /// Allows you to combine args like this:
+    ///     `$ spf -a --ard arg -bcd`
+    ///
+    /// Returns as this:
+    ///     `[spf, -a, -ard, arg, -b, -c, -d]`
+    ///
+    /// Returns as [`Vec<String>`].
+    ///
+    /// ```
+    /// let collected_args = Args::return_args();
+    /// ```
+    pub fn return_args() -> Vec<String> {
+        let mut collected_args = Vec::new();
+
+        for given_arg in args().skip(1) {
+            // If the arg is a normal arg (`--arg`)
+            if given_arg.starts_with("--") {
+                collected_args.push(given_arg);
+
+            // If the arg is a small arg (`-a`)
+            } else if given_arg.starts_with('-') && given_arg != "-" {
+                for character in given_arg.chars().skip(1) {
+                    collected_args.push(format!("-{character}"));
+                }
+            // If the arg is a normal arg (`arg`)
+            } else {
+                collected_args.push(given_arg);
+            }
+        }
+
+        collected_args
+    }
+
+    /// Retrieves all of the passed args and places them into their correct positions in [`Args`].
+    ///
+    /// ```
+    /// // Passed args: `create`, `--debug`, `./test/example_config`, `test.spf`
+    ///
+    /// let passed_args = Args::from_passed();
+    ///
+    /// let manual: Args {
+    ///     all: Args::return_args(),
+    ///     commands: vec![
+    ///         "create".to_string(),
+    ///         "./test/example_config".to_string(),
+    ///         "test.spf".to_string()
+    ///     ],
+    ///     flags: vec!["--debug".to_string()],
+    ///     root: "create".to_string(),
+    ///     second: "./test/example_config".to_string(),
+    ///     third: "test.spf".to_string(),
+    /// };
+    ///
+    /// assert_eq!(passed_args, manual);
+    /// ```
+    pub fn from_passed() -> Self {
+        fn starts_with_dash(thing: &str) -> bool {
+            thing.starts_with("-")
+        }
+
+        fn make_string(thing: Option<&String>) -> String {
+            thing.unwrap_or(&String::new()).to_string()
+        }
+
+        let args = Self::return_args();
+
+        let mut commands = args.clone();
+        commands.retain(|arg| !starts_with_dash(arg));
+
+        let mut flags = args.clone();
+        flags.retain(|arg| starts_with_dash(arg));
+
+        Self {
+            all: args,
+            commands: commands.clone(),
+            flags,
+            root: make_string(commands.first()),
+            second: make_string(commands.get(1)),
+            third: make_string(commands.get(2)),
+        }
+    }
+
+    /// Checks if a particular flag is passed
+    ///
+    /// ```
+    /// // Passed flags: `--bar`, `--example`, `--foo`
+    ///
+    /// assert!(Args::flag_is_passed("--bar"));
+    /// assert!(!Args::flag_is_passed("--test"));
+    /// assert!(Args::flag_is_passed("--foo"));
+    /// ```
+    pub fn flag_is_passed(flag: &str) -> bool {
+        Self::from_passed().flags.contains(&flag.to_string())
+    }
 }
 
 /// Detects if user is in debug mode.
@@ -138,7 +174,7 @@ pub struct Args {
 ///
 /// // Anything else
 /// ```
-pub static IN_DEBUG_MODE: LazyLock<bool> = LazyLock::new(|| args_contains("--debug"));
+pub static IN_DEBUG_MODE: LazyLock<bool> = LazyLock::new(|| Args::flag_is_passed("--debug"));
 
 /// Detects if user is autoconfirming prompts.
 ///
@@ -159,4 +195,4 @@ pub static IN_DEBUG_MODE: LazyLock<bool> = LazyLock::new(|| args_contains("--deb
 ///
 /// // Anything else
 /// ```
-pub static USING_AUTO_CONFIRM: LazyLock<bool> = LazyLock::new(|| args_contains("--yes"));
+pub static USING_AUTO_CONFIRM: LazyLock<bool> = LazyLock::new(|| Args::flag_is_passed("--yes"));

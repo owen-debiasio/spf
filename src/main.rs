@@ -7,7 +7,7 @@ use std::{
 };
 
 use crate::cli::{
-    args::{Args, IN_DEBUG_MODE, return_args},
+    args::{Args, IN_DEBUG_MODE},
     commands::{
         create::create,
         general::{extractor, template::gen_meta_template},
@@ -33,28 +33,7 @@ fn main() {
     // Intro
     println!("spf-{VERSION}\n");
 
-    let all = return_args();
-
-    let as_str_and_starts_with_dash = |thing: &String| -> bool { thing.as_str().starts_with("-") };
-
-    // Parse commands, strip flags
-    let mut commands = all.clone();
-    commands.retain(|arg| !as_str_and_starts_with_dash(arg));
-
-    // Parse commands, strip flags
-    let mut flags = all.clone();
-    flags.retain(|arg| as_str_and_starts_with_dash(arg));
-
-    let make_str =
-        |thing: Option<&String>| -> String { thing.unwrap_or(&String::new()).to_string() };
-
-    let collected_args = Args {
-        commands: commands.clone(),
-        flags,
-        root: make_str(commands.first()),
-        second: make_str(commands.get(1)),
-        third: make_str(commands.get(2)),
-    };
+    let collected_args = Args::from_passed();
 
     if *IN_DEBUG_MODE {
         println!("WARNING: Debug mode on!\n");
