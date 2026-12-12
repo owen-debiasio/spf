@@ -259,7 +259,7 @@ impl Package {
 
         write(
             format!("{raw_folder_path}/META"),
-            Meta::construct_contents(self.metadata.clone()).join("\n"),
+            Meta::construct_contents(&self.metadata).join("\n"),
         )?;
 
         let scripts = self.metadata.scripts;

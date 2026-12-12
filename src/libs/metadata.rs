@@ -400,7 +400,7 @@ impl Meta {
     ///
     /// let metadata_contents = construct_contents(metadata);
     /// ```
-    pub fn construct_contents(metadata: Categories) -> Vec<String> {
+    pub fn construct_contents(metadata: &Categories) -> Vec<String> {
         vec![
             format!("### PACKAGED WITH SPF {VERSION} ###\n"),
             format!("{} = {}", Categories::PROJECT_NAME, metadata.name),
