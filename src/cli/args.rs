@@ -140,18 +140,59 @@ impl Args {
             third: make_string(commands.get(2)),
         }
     }
+}
 
-    /// Checks if a particular flag is passed
+/// Represents passed flags.
+///
+/// All of the flags in this enum are flags that you can pass in
+/// the spf cli.
+///
+/// ---
+///
+/// You can use `Flags::is_passed()`, which checks if a particular flag is passed
+/// using the available provided in enum [`Flags`]
+///
+/// ```
+/// // Passed flags: `--yes`, `--debug`
+///
+/// assert!(Flags::Debug.is_passed());
+/// assert!(!Flags::Version.is_passed());
+/// assert!(Flags::Yes.is_passed());
+/// ```
+pub enum Flags {
+    /// Used to autoconfirm prompts
+    Yes,
+
+    /// Brings up the version menu
+    Version,
+
+    /// Displays debug info as a command is ran
+    Debug,
+
+    /// Bypasses incompatible architecture warnings
+    IgnoreArch,
+}
+
+impl Flags {
+    /// Checks if a particular flag is passed, using the available provided in
+    /// enum [`cli::args::Flags`]
     ///
     /// ```
-    /// // Passed flags: `--bar`, `--example`, `--foo`
+    /// // Passed flags: `--yes`, `--debug`
     ///
-    /// assert!(Args::flag_is_passed("--bar"));
-    /// assert!(!Args::flag_is_passed("--test"));
-    /// assert!(Args::flag_is_passed("--foo"));
+    /// assert!(Flags::Debug.is_passed());
+    /// assert!(!Flags::Version.is_passed());
+    /// assert!(Flags::Yes.is_passed());
     /// ```
-    pub fn flag_is_passed(flag: &str) -> bool {
-        Self::from_passed().flags.contains(&flag.to_string())
+    pub fn is_passed(&self) -> bool {
+        let flag = match self {
+            Self::Yes => "--yes",
+            Self::Version => "--version",
+            Self::Debug => "--debug",
+            Self::IgnoreArch => "--ignore-arch",
+        };
+
+        Args::from_passed().flags.contains(&flag.to_string())
     }
 }
 
@@ -174,7 +215,7 @@ impl Args {
 ///
 /// // Anything else
 /// ```
-pub static IN_DEBUG_MODE: LazyLock<bool> = LazyLock::new(|| Args::flag_is_passed("--debug"));
+pub static IN_DEBUG_MODE: LazyLock<bool> = LazyLock::new(|| Flags::Debug.is_passed());
 
 /// Detects if user is autoconfirming prompts.
 ///
@@ -195,4 +236,4 @@ pub static IN_DEBUG_MODE: LazyLock<bool> = LazyLock::new(|| Args::flag_is_passed
 ///
 /// // Anything else
 /// ```
-pub static USING_AUTO_CONFIRM: LazyLock<bool> = LazyLock::new(|| Args::flag_is_passed("--yes"));
+pub static USING_AUTO_CONFIRM: LazyLock<bool> = LazyLock::new(|| Flags::Yes.is_passed());

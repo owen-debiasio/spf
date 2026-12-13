@@ -7,7 +7,7 @@ use std::{
 };
 
 use crate::cli::{
-    args::{Args, IN_DEBUG_MODE},
+    args::{Args, Flags, IN_DEBUG_MODE},
     commands::{
         create::create,
         general::{extractor, template::gen_meta_template},
@@ -91,8 +91,7 @@ fn parse_spf_cli(collected_args: Args) -> Result<(), Error> {
         "inspect" => inspect(collected_args.second)?,
 
         _ => {
-            let flags = collected_args.flags;
-            if flags.contains(&"--version".to_string()) {
+            if Flags::Version.is_passed() {
                 println!(
                     "Written by Owen DeBiasio <owen.debiasio@gmail.com>. Licensed under GPL-3.0-or-later.\n\
                     spf has NO WARRANTY and is not responsible for breaking your system."

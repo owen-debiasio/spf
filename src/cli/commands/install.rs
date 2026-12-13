@@ -20,7 +20,7 @@ use std::{
 
 use crate::{
     cli::{
-        args::{Args, IN_DEBUG_MODE, USING_AUTO_CONFIRM},
+        args::{Flags, IN_DEBUG_MODE, USING_AUTO_CONFIRM},
         utils::SUPPORTED_ARCHS,
     },
     libs::{
@@ -252,9 +252,7 @@ pub fn spf_install(package_path: String) -> Result<(), Error> {
         println!("DEBUG: Installer information:\n{installer_information:#?}")
     }
 
-    if !Args::flag_is_passed("--ignore-arch")
-        && !installer_information.package.metadata.arch_is_compat()
-    {
+    if !Flags::IgnoreArch.is_passed() && !installer_information.package.metadata.arch_is_compat() {
         eprintln!(
             "Package architecture: {} doesn't match current system architecture ({ARCH}).\n\
             NOTE: Bypass by passing: `--ignore-arch`",
@@ -345,13 +343,13 @@ impl Package {
             return Ok(InstallStatus::Reinstall);
         }
 
-        let parse_version = |old: &str, new: &str| -> Result<InstallStatus, semver::Error> {
+        fn parse_version(old: &str, new: &str) -> Result<InstallStatus, semver::Error> {
             if Version::parse(old)? <= Version::parse(new)? {
                 Ok(InstallStatus::Update)
             } else {
                 Ok(InstallStatus::Downgrade)
             }
-        };
+        }
 
         let update_status = parse_version(
             installed_version.trim_start_matches("v"),
