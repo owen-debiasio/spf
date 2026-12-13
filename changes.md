@@ -8,7 +8,7 @@ Waiting for new features? Check out the status of them in these related pages:
 - [TODO list](todo.md)
 
 > [!IMPORTANT]  
-> Last updated: `December 12, 2026 @ 11:01 AM EST`
+> Last updated: `December 13, 2026 @ 01:03 PM EST`
 
 ---
 
@@ -66,7 +66,7 @@ These are changes that mainly affect people developing or building spf.
 - Dependencies have been added: `nix`, `xz2`
 - There's a new spf sample suite, contains example pre/post install/uninstall
   scripts, example config, example packaged files, and an example spf package.
-- Command `Args::flag_is_passed()`, helps detect if a particular flag is passed
+- Enum `Flags`, provides utilities to parse and manage passed flags
 - Command `Args::from_passed()`, takes all args that are passed (via
   `Args::return_args()`), and formats them into correct positions in a new
   struct in `Args`
