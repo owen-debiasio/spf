@@ -243,7 +243,11 @@ pub fn spf_install(package_path: String) -> Result<(), Error> {
     let mut installer_information = match Installer::load(package) {
         Ok(info) => info,
         Err(err) => {
-            println!("Failed to load package '{package_path}': {err}");
+            println!(
+                "Failed to load package '{package_path}': {err}\n\
+                \nTip: Are you trying to install a package built using spf version v0.8.0 or earlier?\n\
+                You will need to rebuild it in order to install it."
+            );
             return Err(err);
         }
     };
