@@ -13,7 +13,7 @@ use std::{
 
 use crate::libs::package::Package;
 
-pub fn extractor(package_path: &str, mut output: &str) -> Result<(), Error> {
+pub fn extractor(package_path: &str, output: &str) -> Result<(), Error> {
     let package = Package::from_path(package_path);
 
     if package_path.is_empty() {
@@ -30,14 +30,10 @@ pub fn extractor(package_path: &str, mut output: &str) -> Result<(), Error> {
         return Err(Error::from(InvalidInput));
     }
 
-    if output.is_empty() {
-        output = "."
-    }
-
     println!(
         "Extracting '{}' to './{}'...",
         package.package_path,
-        if output == "." {
+        if output == "." || output.is_empty() {
             package.package_path.trim_end_matches(".spf")
         } else {
             output
