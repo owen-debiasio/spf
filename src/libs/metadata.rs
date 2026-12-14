@@ -36,6 +36,26 @@ impl Scripts {
     /// Identifier for the standard post-uninstall script
     pub const POSTUNINST: &str = "POSTUNINST";
 
+    /// A list of the types of scripts, useful in loops.
+    ///
+    /// ---
+    ///
+    /// Excerpt from `Scripts::file_is_script()`:
+    ///
+    /// ```
+    /// for script_type in Self::TYPES {
+    ///    if path.ends_with(script_type) {
+    ///        return script_type.to_string();
+    ///    }
+    ///}
+    /// ```
+    pub const TYPES: [&str; 4] = [
+        Self::PREINST,
+        Self::POSTINST,
+        Self::PREUNINST,
+        Self::POSTUNINST,
+    ];
+
     /// New instance of package scripts
     pub const fn new() -> Self {
         Self {
@@ -119,14 +139,7 @@ impl Scripts {
     /// }
     /// ````
     pub fn from_file(path: &str) -> String {
-        let types = [
-            Self::PREINST,
-            Self::POSTINST,
-            Self::PREUNINST,
-            Self::POSTUNINST,
-        ];
-
-        for script_type in types {
+        for script_type in Self::TYPES {
             if path.ends_with(script_type) {
                 return script_type.to_string();
             }
@@ -140,15 +153,18 @@ impl Scripts {
     /// All it does is check if it ends with one of the four script names.
     ///
     /// ```
-    /// let path = format!("./scripts/{}", Self::PREUNINST);
+    /// let path = &format!("./scripts/{}", Self::PREUNINST);
     ///
     /// assert!(file_is_script(path))
     /// ```
     pub fn file_is_script(path: &str) -> bool {
-        path.ends_with(Self::PREINST)
-            || path.ends_with(Self::POSTINST)
-            || path.ends_with(Self::PREUNINST)
-            || path.ends_with(Self::POSTUNINST)
+        for script in Self::TYPES {
+            if path.ends_with(script) {
+                return true;
+            }
+        }
+
+        false
     }
 }
 
@@ -464,6 +480,9 @@ impl PackagedPaths {
 
     /// New instance of [`PackagedPaths`]
     ///
+    /// ```
+    /// let paths = PackagedPaths::new();
+    /// ```
     #[allow(unused)]
     pub const fn new() -> Self {
         Self {
@@ -503,7 +522,9 @@ impl PackagedPaths {
     /// assert_eq!(config, paths.packaged_path);
     /// ```
     pub fn from_formatted(packaged_paths: String) -> Self {
-        let make_string = |thing: Option<&str>| -> String { thing.unwrap_or_default().to_string() };
+        fn make_string(thing: Option<&str>) -> String {
+            thing.unwrap_or_default().to_string()
+        }
 
         let mut paths_split = packaged_paths.split(':');
 

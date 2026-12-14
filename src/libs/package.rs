@@ -148,14 +148,9 @@ impl Package {
             }
         };
 
-        // Stripped from path `META`
-        let mut paths_clean = Vec::new();
-
-        for path in collected_paths {
-            let path_string = path.unwrap_or_default().to_string_lossy().to_string();
-
-            paths_clean.push(path_string);
-        }
+        let paths_clean: Vec<String> = collected_paths
+            .map(|path| path.unwrap_or_default().to_string_lossy().to_string())
+            .collect();
 
         Ok(paths_clean)
     }
@@ -283,6 +278,7 @@ impl Package {
 
             package_path.verify()?;
 
+            // Fucking bindings man... lmk if there's a better way around this
             let file_dest_str = format!("{raw_folder_path}{}", package_path.dest);
             let file_dest = Path::new(&file_dest_str);
 
