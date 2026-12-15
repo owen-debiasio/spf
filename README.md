@@ -38,4 +38,5 @@ To see installation instructions, see [the installation docs](./INSTALL.md)
   [@dtolnay](https://github.com/dtolnay)
 - [xz2-rs](https://github.com/alexcrichton/xz2-rs) by
   [@alexcrichton](https://github.com/alexcrichton)
-- [nix](https://github.com/nix-rust/nix) by [nix-rust](nix-rust)
+- [nix](https://github.com/nix-rust/nix) by
+  [nix-rust](https://github.com/nix-rust)
