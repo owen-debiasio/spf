@@ -6,6 +6,7 @@
 
 use crate::{VERSION, libs::package::Package};
 use std::{
+    env::temp_dir,
     fs::{OpenOptions, read_to_string, remove_dir_all},
     io::{Error, ErrorKind, Write},
     path::Path,
@@ -82,34 +83,57 @@ impl Scripts {
     /// assert_eq!("test/PREINST", scripts.pre_install)
     /// ```
     pub fn from_package(package: &Package) -> Result<Self, Error> {
+        // Makes sure a non-.spf package isn't removed by accident
+        let mut enable_deletion = false;
+
         let package_path = if package.is_spf_package() {
-            package.extract(".")?;
-            &package.as_extracted().package_path
+            let tmp = temp_dir().to_string_lossy().to_string();
+
+            package.extract(&tmp)?;
+
+            enable_deletion = true;
+
+            &format!("{tmp}/{}", package.as_extracted().package_path)
         } else {
             &package.package_path
         };
 
         let mut scripts = Self::new();
 
-        for path in &Package::from_path(package_path).get_packaged_fs()? {
-            if Scripts::file_is_script(path) {
-                match path.trim_start_matches(&format!("{package_path}/")) {
-                    Self::PREINST => scripts.pre_install = path.clone(),
-                    Self::POSTINST => scripts.post_install = path.clone(),
-                    Self::PREUNINST => scripts.pre_uninstall = path.clone(),
-                    Self::POSTUNINST => scripts.post_uninstall = path.clone(),
-                    _ => continue,
-                }
-            }
+        let mut retrieved_fs = Package::from_path(package_path).get_packaged_fs()?;
+        retrieved_fs.retain(|path| Scripts::file_is_script(path));
+
+        if Path::new(package_path).exists() && enable_deletion {
+            remove_dir_all(package_path)?;
         }
 
-        if Path::new(package_path).exists() {
-            remove_dir_all(package_path)?;
+        for path in retrieved_fs {
+            match path.trim_start_matches(&format!("{package_path}/")) {
+                Self::PREINST => scripts.pre_install = path.clone(),
+                Self::POSTINST => scripts.post_install = path.clone(),
+                Self::PREUNINST => scripts.pre_uninstall = path.clone(),
+                Self::POSTUNINST => scripts.post_uninstall = path.clone(),
+                _ => continue,
+            }
         }
 
         Ok(scripts)
     }
 
+    /// Gets the script values from a package metadata contents
+    ///
+    /// ```
+    /// // Scripts:
+    /// // Post Install: ./this
+    /// // Pre Uninstall: ./that/file
+    ///
+    /// let meta = Meta::from("./meta/file")?;
+    ///
+    /// let scripts = Scripts::from_meta(&meta);
+    ///
+    /// assert_eq!("./this", scripts.post_install);
+    /// assert_eq!("./that/file", scripts.pre_uninstall);
+    /// ```
     pub fn from_meta(meta: &Meta) -> Self {
         Self {
             pre_install: meta.load_value(Self::PREINST),
@@ -139,13 +163,10 @@ impl Scripts {
     /// }
     /// ````
     pub fn from_file(path: &str) -> String {
-        for script_type in Self::TYPES {
-            if path.ends_with(script_type) {
-                return script_type.to_string();
-            }
-        }
-
-        String::new()
+        Self::TYPES
+            .iter()
+            .find(|&script_type| path.ends_with(script_type))
+            .map_or_default(|script| script.to_string())
     }
 
     /// Determines if a file path is a script.
@@ -158,7 +179,7 @@ impl Scripts {
     /// assert!(file_is_script(path))
     /// ```
     pub fn file_is_script(path: &str) -> bool {
-        Self::TYPES.iter().any(|script| script.ends_with(path))
+        Self::TYPES.iter().any(|&script| path.ends_with(script))
     }
 }
 
@@ -242,12 +263,7 @@ impl Categories {
             license: meta.load_value(Self::LICENSE),
             authors: meta.load_value(Self::AUTHORS),
             arch: meta.load_value(Self::ARCH),
-            scripts: Scripts {
-                pre_install: meta.load_value(Scripts::PREINST),
-                post_install: meta.load_value(Scripts::POSTINST),
-                pre_uninstall: meta.load_value(Scripts::PREUNINST),
-                post_uninstall: meta.load_value(Scripts::POSTUNINST),
-            },
+            scripts: Scripts::from_meta(meta),
         }
     }
 }

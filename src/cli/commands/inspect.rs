@@ -139,8 +139,13 @@ impl Inspector {
             ("Post-Uninstall", scripts.post_uninstall),
         ];
 
+        let tmp = temp_dir().to_string_lossy().to_string();
+
         for (type_, data) in script_fields {
-            println!("    {type_}: {}", make_unknown_if_empty(&data))
+            println!(
+                "    {type_}: {}",
+                make_unknown_if_empty(&data).trim_start_matches(&tmp)
+            )
         }
     }
 }
