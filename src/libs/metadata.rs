@@ -158,13 +158,7 @@ impl Scripts {
     /// assert!(file_is_script(path))
     /// ```
     pub fn file_is_script(path: &str) -> bool {
-        for script in Self::TYPES {
-            if path.ends_with(script) {
-                return true;
-            }
-        }
-
-        false
+        Self::TYPES.iter().any(|script| script.ends_with(path))
     }
 }
 
