@@ -107,7 +107,7 @@ impl Remover {
 
             let package_as_package = Package::from_installed(package)?;
 
-            let scripts = &package_as_package.metadata.scripts;
+            let scripts = &package_as_package.metadata.categories.scripts;
 
             if *IN_DEBUG_MODE {
                 println!("DEBUG: Scripts: {scripts:#?}");

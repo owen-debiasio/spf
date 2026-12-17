@@ -333,6 +333,29 @@ impl Meta {
         Ok(meta)
     }
 
+    /// Loads metadata from a spf package as struct [`Meta`]
+    ///
+    /// ```
+    /// let package_path = "package.spf";
+    ///
+    /// let meta = Meta::from_package(package_path)?;
+    /// ```
+    pub fn from_package(package_path: &str) -> Result<Self, Error> {
+        let package = Package::from_path(package_path);
+
+        let tmp = temp_dir().to_string_lossy().to_string();
+        let extract_path = format!("{tmp}/{}", package.as_extracted().package_path);
+
+        package.extract(&tmp)?;
+
+        let mut meta_result = Meta::from(&format!("{extract_path}/META"))?;
+        meta_result.categories.scripts = Scripts::from_package(&package)?;
+
+        let _ = remove_dir_all(&extract_path);
+
+        Ok(meta_result)
+    }
+
     /// Extracts the desired value from the metadata loaded by [`Meta::from`].
     ///
     /// Returned as [`String`].

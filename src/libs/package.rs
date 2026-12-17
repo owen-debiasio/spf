@@ -14,7 +14,7 @@ use std::{
 
 use tar::{Archive, Builder};
 
-use crate::libs::metadata::{Categories, Meta, PackagedPaths, Scripts};
+use crate::libs::metadata::{Meta, PackagedPaths, Scripts};
 
 /// Implementation of an spf package
 #[derive(Clone, Debug)]
@@ -25,14 +25,15 @@ pub struct Package {
     /// Path of the package (extracted or .spf file)
     pub package_path: String,
 
-    /// The metadata categories
-    pub metadata: Categories,
+    /// The package metadata
+    pub metadata: Meta,
 
     /// Paths inside the file. Could be be packaged paths or the
     /// installed paths,
     pub paths: Vec<String>,
 }
 
+// This implementation is for intializing, loading, and other utilities
 impl Package {
     /// Initializes an spf package.
     ///
@@ -55,9 +56,39 @@ impl Package {
         Self {
             name: name.to_string(),
             package_path: default_output,
-            metadata: Categories::new(),
+            metadata: Meta::new(),
             paths: Vec::new(),
         }
+    }
+
+    /// Retrieve all information from a package
+    ///
+    /// This includes:
+    ///
+    /// - Name
+    /// - Metadata
+    /// - Path of package
+    /// - Packaged paths
+    ///
+    /// ```
+    /// let package = Package::from("./path/to/package.spf")?;
+    ///
+    /// ```
+    #[allow(unused)]
+    pub fn from(package_path: &str) -> Result<Self, Error> {
+        let metadata = Meta::from_package(package_path)?;
+        let categories = metadata.clone().categories;
+
+        let mut package = Self {
+            name: categories.name,
+            package_path: package_path.to_string(),
+            metadata,
+            paths: Vec::new(),
+        };
+
+        package.paths = package.get_packaged_fs()?;
+
+        Ok(package)
     }
 
     /// Loads an spf package and stores the path only.
@@ -72,7 +103,7 @@ impl Package {
         Self {
             name: String::new(),
             package_path: package_path.to_string(),
-            metadata: Categories::new(),
+            metadata: Meta::new(),
             paths: Vec::new(),
         }
     }
@@ -176,6 +207,7 @@ impl Package {
     }
 }
 
+// This implementation is for building a package.
 impl Package {
     /// Sets the package metadata.
     ///
@@ -186,9 +218,9 @@ impl Package {
     /// let name_of_package = "test";
     /// let package = Package::new(name_of_package);
     ///
-    /// package.set_metadata(Categories::new());
+    /// package.set_metadata(Meta::new());
     /// ```
-    pub fn set_metadata(&mut self, metadata: &Categories) {
+    pub fn set_metadata(&mut self, metadata: &Meta) {
         self.metadata = metadata.to_owned();
     }
 
@@ -254,10 +286,10 @@ impl Package {
 
         write(
             format!("{raw_folder_path}/META"),
-            Meta::construct_contents(&self.metadata).join("\n"),
+            Meta::construct_contents(&self.metadata.categories).join("\n"),
         )?;
 
-        let scripts = self.metadata.scripts;
+        let scripts = self.metadata.categories.scripts;
 
         let script_mappings = [
             (&scripts.pre_install, Scripts::PREINST),

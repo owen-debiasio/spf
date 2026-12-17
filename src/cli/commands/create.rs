@@ -57,7 +57,7 @@ pub fn create(package_config: String, mut output_location: String) -> Result<(),
 
     let mut package = Package::new(&package_metadata.categories.name);
 
-    package.set_metadata(&package_metadata.categories);
+    package.set_metadata(&package_metadata);
 
     if !output_location.is_empty() {
         package.set_output_location(&output_location)

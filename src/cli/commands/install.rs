@@ -55,14 +55,14 @@ impl Installer {
         package.extract(&temp_dir)?;
 
         let extracted_meta = format!("{extracted_path}/META");
-        let metadata = Meta::from(&extracted_meta)?.categories;
+        let metadata = Meta::from(&extracted_meta)?;
 
-        package.name = metadata.name.to_owned();
+        package.name = metadata.categories.name.to_owned();
         package.metadata = metadata;
 
         let make_extracted_path = |script: &str| -> String { format!("{extracted_path}/{script}") };
 
-        package.metadata.scripts = Scripts {
+        package.metadata.categories.scripts = Scripts {
             pre_install: make_extracted_path(Scripts::PREINST),
             post_install: make_extracted_path(Scripts::POSTINST),
             pre_uninstall: make_extracted_path(Scripts::PREUNINST),
@@ -101,7 +101,7 @@ impl Installer {
             println!("DEBUG: Install Type: {install_type:?}, using message '{message}'")
         }
 
-        let metadata = &self.package.metadata;
+        let metadata = &self.package.metadata.categories;
 
         println!(
             "Do you want to proceed to {message} {}-{}?\n\n\
@@ -135,7 +135,7 @@ impl Installer {
 
         create_dir_all(PACKAGE_INSTALL_PATH)?;
 
-        let scripts = &self.package.metadata.scripts;
+        let scripts = &self.package.metadata.categories.scripts;
 
         if *IN_DEBUG_MODE {
             println!("DEBUG: Scripts: {scripts:#?}");
@@ -256,11 +256,13 @@ pub fn spf_install(package_path: String) -> Result<(), Error> {
         println!("DEBUG: Installer information:\n{installer_information:#?}")
     }
 
-    if !Flags::IgnoreArch.is_passed() && !installer_information.package.metadata.arch_is_compat() {
+    let categories = installer_information.package.metadata.categories.to_owned();
+
+    if !Flags::IgnoreArch.is_passed() && !categories.arch_is_compat() {
         eprintln!(
             "Package architecture: {} doesn't match current system architecture ({ARCH}).\n\
             NOTE: Bypass by passing: `--ignore-arch`",
-            installer_information.package.metadata.arch
+            categories.arch
         );
 
         installer_information.cleanup()?;
@@ -339,9 +341,10 @@ impl Package {
         let installed = Self::from_installed(&self.name)
             .unwrap_or(self.to_owned())
             .metadata
+            .categories
             .version;
 
-        let (package_version, installed_version) = (&*self.metadata.version, installed);
+        let (package_version, installed_version) = (&*self.metadata.categories.version, installed);
 
         if package_version == installed_version {
             return Ok(InstallStatus::Reinstall);

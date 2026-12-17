@@ -7,14 +7,13 @@
 
 use std::{
     env::temp_dir,
-    fs::remove_dir_all,
     io::{Error, ErrorKind::InvalidInput},
 };
 
 use crate::{
     cli::args::IN_DEBUG_MODE,
     libs::{
-        metadata::{Categories, Meta, Scripts},
+        metadata::{Categories, Meta},
         package::Package,
     },
 };
@@ -62,38 +61,14 @@ impl Inspector {
     }
 
     fn gather_info(&mut self) -> Result<(), Error> {
-        let (metadata, scripts) = match self.input_type {
-            InputType::Spf => {
-                let package = Package::from_path(&self.input);
-
-                let tmp = temp_dir().to_string_lossy().into_owned();
-                let extract_path = format!("{tmp}/{}", package.as_extracted().package_path);
-
-                package.extract(&tmp)?;
-
-                // Get metadata before removing the temp directory so it makes sure cleanup
-                // runs
-                let meta_result = Meta::from(&format!("{extract_path}/META"));
-                let _ = remove_dir_all(&extract_path);
-                let meta = meta_result?;
-
-                (Categories::from(&meta), Scripts::from_package(&package)?)
-            }
-            InputType::Installed => {
-                let package = Package::from_installed(&self.input)?;
-                let meta = Meta::from(&package.package_path)?;
-
-                (package.metadata, Scripts::from_meta(&meta))
-            }
-            InputType::MetadataConfig => {
-                let meta = Meta::from(&self.input)?;
-
-                (Categories::from(&meta), Scripts::from_meta(&meta))
-            }
+        self.metadata = match self.input_type {
+            InputType::Spf => Meta::from_package(&self.input)?.categories,
+            InputType::Installed => Package::from_installed(&self.input)?
+                .metadata
+                .categories
+                .to_owned(),
+            InputType::MetadataConfig => Meta::from(&self.input)?.categories,
         };
-
-        self.metadata = metadata;
-        self.metadata.scripts = scripts;
 
         // If nothing was assigned at all, it's a near-guarenteed chance it's
         // an invalid input

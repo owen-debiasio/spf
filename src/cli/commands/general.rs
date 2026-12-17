@@ -31,10 +31,9 @@ pub fn extractor(package_path: &str, output: &str) -> Result<(), Error> {
     }
 
     println!(
-        "Extracting '{}' to './{}'...",
-        package.package_path,
+        "Extracting '{package_path}' to './{}'...",
         if output == "." || output.is_empty() {
-            package.package_path.trim_end_matches(".spf")
+            package_path.trim_end_matches(".spf")
         } else {
             output
         }
@@ -43,7 +42,7 @@ pub fn extractor(package_path: &str, output: &str) -> Result<(), Error> {
     match package.extract(output) {
         Ok(()) => (),
         Err(err) => {
-            eprintln!("Failed to extract archive {}: {err}", package.package_path);
+            eprintln!("Failed to extract archive {package_path}: {err}");
             return Err(err);
         }
     }

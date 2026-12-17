@@ -71,7 +71,7 @@ impl Package {
         let mut package = Self::new(name);
 
         package.package_path = package.get_install_location();
-        package.metadata = Meta::from(&package.package_path)?.categories;
+        package.metadata = Meta::from(&package.package_path)?;
 
         package.paths.extend(package.get_installed_paths()?);
 
