@@ -123,6 +123,9 @@ impl Installer {
         let mut proceed_to_install = String::new();
         stdin().read_line(&mut proceed_to_install)?;
 
+        // Space out output a lil bit
+        println!();
+
         proceed_to_install = proceed_to_install.trim().to_lowercase();
 
         self.is_confirmed = proceed_to_install == "y" || proceed_to_install.is_empty();
