@@ -6,7 +6,6 @@
 
 use crate::{VERSION, libs::package::Package};
 use std::{
-    env::temp_dir,
     fs::{OpenOptions, read_to_string, remove_dir_all},
     io::{Error, ErrorKind, Write},
     path::Path,
@@ -87,13 +86,9 @@ impl Scripts {
         let mut enable_deletion = false;
 
         let package_path = if package.is_spf_package() {
-            let tmp = temp_dir().to_string_lossy().to_string();
-
-            package.extract(&tmp)?;
-
             enable_deletion = true;
 
-            &format!("{tmp}/{}", package.as_extracted().package_path)
+            &package.extract_to_tmp_and_return_location()?
         } else {
             &package.package_path
         };
@@ -108,11 +103,16 @@ impl Scripts {
         }
 
         for path in retrieved_fs {
-            match path.trim_start_matches(&format!("{package_path}/")) {
-                Self::PREINST => scripts.pre_install = path.clone(),
-                Self::POSTINST => scripts.post_install = path.clone(),
-                Self::PREUNINST => scripts.pre_uninstall = path.clone(),
-                Self::POSTUNINST => scripts.post_uninstall = path.clone(),
+            let stripped_path = path
+                .strip_prefix(package_path)
+                .and_then(|stripper| stripper.strip_prefix('/'))
+                .unwrap_or(&path);
+
+            match stripped_path {
+                Self::PREINST => scripts.pre_install = path,
+                Self::POSTINST => scripts.post_install = path,
+                Self::PREUNINST => scripts.pre_uninstall = path,
+                Self::POSTUNINST => scripts.post_uninstall = path,
                 _ => continue,
             }
         }
@@ -343,10 +343,7 @@ impl Meta {
     pub fn from_package(package_path: &str) -> Result<Self, Error> {
         let package = Package::from_path(package_path);
 
-        let tmp = temp_dir().to_string_lossy().to_string();
-        let extract_path = format!("{tmp}/{}", package.as_extracted().package_path);
-
-        package.extract(&tmp)?;
+        let extract_path = package.extract_to_tmp_and_return_location()?;
 
         let mut meta_result = Meta::from(&format!("{extract_path}/META"))?;
         meta_result.categories.scripts = Scripts::from_package(&package)?;

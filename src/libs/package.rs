@@ -7,6 +7,7 @@ use glob::glob;
 use xz2::{read::XzDecoder, write::XzEncoder};
 
 use std::{
+    env::temp_dir,
     fs::{File, copy, create_dir, create_dir_all, remove_dir_all, write},
     io::{Error, ErrorKind},
     path::Path,
@@ -334,5 +335,31 @@ impl Package {
         remove_dir_all(raw_folder_path)?;
 
         Ok(())
+    }
+}
+
+impl Package {
+    /// Extracts the package to the temporary directory, then returns the
+    /// path it is in.
+    ///
+    /// ```
+    /// let package = Package::from_path("./this/package.spf")?;
+    ///
+    /// let location = package.extract_to_tmp_and_return_location()?;
+    ///
+    /// // On Linux:
+    /// assert_eq!(location, "/tmp/package".to_string());
+    /// ```
+    pub fn extract_to_tmp_and_return_location(&self) -> Result<String, Error> {
+        let tmp = temp_dir().to_string_lossy().into_owned();
+        let location = format!("{tmp}/{}", self.as_extracted().package_path);
+
+        if Path::new(&location).exists() {
+            remove_dir_all(&location)?;
+        }
+
+        self.extract(&tmp)?;
+
+        Ok(location)
     }
 }
