@@ -1,7 +1,7 @@
 # spf Roadmap
 
 > [!IMPORTANT]  
-> Last updated: `December 19, 2026 @ 2:24 PM EST`
+> Last updated: `December 19, 2026 @ 2:30 PM EST`
 
 Here's an idea list that I've thrown together of things I want to add/change
 over time. These are only IDEAS and are not guaranteed to be implemented.
@@ -43,6 +43,7 @@ dropped out of the list at any point.
 | Ability to install packages through a remote repository using a remote package installer tool | Undecided | v1.0.0             |
 | Use `Path` and `Pathbuf` instead of using paths as strings in libraries and cli               | Undecided | v1.0.0             |
 | Make the spf libraries, remote package installer, and the cli separate workspaces             | Undecided | v1.0.0             |
+| Pull Request/Issue templates for Github repository                                            | Undecided | v1.0.0             |
 | Remote package repository support (Ubuntu PPA, AUR, Cargo)                                    | NaN       | NaN                |
 | Intel x86_64 and M-series Apple Silicon (aarch64) MacOS support                               | NaN       | NaN                |
 | GUI Package install tool (GTK4)                                                               | NaN       | NaN                |
