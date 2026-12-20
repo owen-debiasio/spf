@@ -127,7 +127,7 @@ impl Inspector {
 
 pub fn inspect(input: String) -> Result<(), Error> {
     if input.is_empty() {
-        eprintln!("Please provide something to inspect!");
+        println!("Please provide something to inspect!");
         return Err(Error::from(InvalidInput));
     }
 
@@ -146,7 +146,7 @@ pub fn inspect(input: String) -> Result<(), Error> {
     match inspector.gather_info() {
         Ok(info) => info,
         Err(err) => {
-            eprintln!("Failed to inspect '{input}': {err}");
+            println!("Failed to inspect '{input}': {err}");
             return Err(err);
         }
     }

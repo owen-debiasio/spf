@@ -22,11 +22,11 @@ use crate::{
 
 pub fn create(package_config: String, mut output_location: String) -> Result<(), Error> {
     if package_config.is_empty() {
-        eprintln!("Package configuration not provided!");
+        println!("Package configuration not provided!");
 
         return Err(Error::from(InvalidInput));
     } else if !Path::new(&package_config).exists() {
-        eprintln!("Package configuration '{package_config}' not found!");
+        println!("Package configuration '{package_config}' not found!");
 
         return Err(Error::from(NotFound));
     }
@@ -72,7 +72,7 @@ pub fn create(package_config: String, mut output_location: String) -> Result<(),
 
         for path in [&path.source, &path.dest] {
             if path.contains(':') {
-                eprintln!("Path '{path}' must not contain a colon (\":\")!");
+                println!("Path '{path}' must not contain a colon (\":\")!");
                 return Err(Error::from(InvalidInput));
             }
         }
@@ -98,7 +98,7 @@ pub fn create(package_config: String, mut output_location: String) -> Result<(),
                 remove_file(extracted)?;
             }
 
-            eprintln!("Failed to build package '{output_location}': {err}");
+            println!("Failed to build package '{output_location}': {err}");
 
             return Err(err);
         }

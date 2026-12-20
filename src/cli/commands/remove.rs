@@ -68,7 +68,7 @@ impl Remover {
 
     fn verify(&self) -> Result<(), Error> {
         if !self.not_installed.is_empty() {
-            eprintln!(
+            println!(
                 "\nError: The following packages are not installed:\n\n{}\n",
                 self.not_installed.join("\n")
             );
@@ -119,7 +119,7 @@ impl Remover {
                 match Scripts::run(&restore_newlines(&scripts.post_uninstall)) {
                     Ok(()) => (),
                     Err(err) => {
-                        eprintln!(
+                        println!(
                             "Failed to run pre-removal script(s) for package '{}': {err}",
                             package_as_package.name
                         );
@@ -159,7 +159,7 @@ impl Remover {
                 match Scripts::run(&restore_newlines(&scripts.post_uninstall)) {
                     Ok(()) => (),
                     Err(err) => {
-                        eprintln!(
+                        println!(
                             "Failed to run post-removal script(s) for package '{}': {err}",
                             package_as_package.name
                         );
@@ -179,12 +179,12 @@ impl Remover {
 
 pub fn remove_packages(packages: Vec<String>) -> Result<(), Error> {
     if !Uid::effective().is_root() {
-        eprintln!("Root permissions are required to remove packages.");
+        println!("Root permissions are required to remove packages.");
         return Err(Error::from(PermissionDenied));
     }
 
     if packages.is_empty() {
-        eprintln!("Please provide package(s) to remove!");
+        println!("Please provide package(s) to remove!");
         return Err(Error::from(InvalidInput));
     }
 
@@ -206,7 +206,7 @@ pub fn remove_packages(packages: Vec<String>) -> Result<(), Error> {
     match remover.remove_installed() {
         Ok(()) => println!("Done!"),
         Err(err) => {
-            eprintln!("Failed to remove package(s): {err}");
+            println!("Failed to remove package(s): {err}");
             return Err(err);
         }
     };

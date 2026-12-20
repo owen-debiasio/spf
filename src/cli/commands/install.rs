@@ -149,7 +149,7 @@ impl Installer {
             match Scripts::run(&scripts.pre_install) {
                 Ok(()) => (),
                 Err(err) => {
-                    eprintln!("Failed to run pre-install script(s): {err}");
+                    println!("Failed to run pre-install script(s): {err}");
                     return Err(err);
                 }
             }
@@ -219,7 +219,7 @@ impl Installer {
             match Scripts::run(&scripts.post_install) {
                 Ok(()) => (),
                 Err(err) => {
-                    eprintln!("Failed to run post-install script(s): {err}");
+                    println!("Failed to run post-install script(s): {err}");
                     return Err(err);
                 }
             }
@@ -231,10 +231,10 @@ impl Installer {
 
 pub fn spf_install(package_path: String) -> Result<(), Error> {
     if !Uid::effective().is_root() {
-        eprintln!("Root permissions are required to install packages.");
+        println!("Root permissions are required to install packages.");
         return Err(Error::from(PermissionDenied));
     } else if package_path.is_empty() {
-        eprintln!("Please provide an .spf package file.");
+        println!("Please provide an .spf package file.");
 
         return Err(Error::from(NotFound));
     }
@@ -262,7 +262,7 @@ pub fn spf_install(package_path: String) -> Result<(), Error> {
     let categories = installer_information.package.metadata.categories.to_owned();
 
     if !Flags::IgnoreArch.is_passed() && !categories.arch_is_compat() {
-        eprintln!(
+        println!(
             "Package architecture: {} doesn't match current system architecture ({ARCH}).\n\
             NOTE: Bypass by passing: `--ignore-arch`",
             categories.arch
@@ -275,7 +275,7 @@ pub fn spf_install(package_path: String) -> Result<(), Error> {
         match installer_information.initialize() {
             Ok(()) => (),
             Err(err) => {
-                eprintln!(
+                println!(
                     "Failed to initialize installation for '{}': {err}",
                     installer_information.package.package_path
                 );
@@ -293,7 +293,7 @@ pub fn spf_install(package_path: String) -> Result<(), Error> {
                     println!("\nDone! Installed '{name}'!");
                 }
                 Err(err) => {
-                    eprintln!("\nFailed to install '{name}': {err}");
+                    println!("\nFailed to install '{name}': {err}");
 
                     installer_information.cleanup()?;
 

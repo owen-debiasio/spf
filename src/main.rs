@@ -45,7 +45,7 @@ fn main() {
         Ok(()) => exit(0),
         Err(err) => {
             if *IN_DEBUG_MODE && !collected_args.root.is_empty() {
-                eprintln!(
+                println!(
                     "\nDEBUG: Failed to run command '{}': {err}",
                     collected_args.root
                 );

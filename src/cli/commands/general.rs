@@ -17,15 +17,15 @@ pub fn extractor(package_path: &str, output: &str) -> Result<(), Error> {
     let package = Package::from_path(package_path);
 
     if package_path.is_empty() {
-        eprintln!("Please provide a package.");
+        println!("Please provide a package.");
 
         return Err(Error::from(InvalidInput));
     } else if !Path::new(package_path).exists() {
-        eprintln!("Package '{package_path}' not found!");
+        println!("Package '{package_path}' not found!");
 
         return Err(Error::from(NotFound));
     } else if !package.is_spf_package() {
-        eprintln!("Package '{package_path}' does not look like a valid package!");
+        println!("Package '{package_path}' does not look like a valid package!");
 
         return Err(Error::from(InvalidInput));
     }
@@ -42,7 +42,7 @@ pub fn extractor(package_path: &str, output: &str) -> Result<(), Error> {
     match package.extract(output) {
         Ok(()) => (),
         Err(err) => {
-            eprintln!("Failed to extract archive {package_path}: {err}");
+            println!("Failed to extract archive {package_path}: {err}");
             return Err(err);
         }
     }
@@ -116,7 +116,7 @@ path/to/file:/where/the/file/is/installed
         // Output location has to be a directory because rust doesn't want to
         // listen to me
         } else if !Path::new(&output_location).is_dir() {
-            eprintln!("Please enter a directory to generate to.");
+            println!("Please enter a directory to generate to.");
 
             return Err(Error::from(InvalidInput));
         }
