@@ -8,7 +8,7 @@ Waiting for new features? Check out the status of them in these related pages:
 - [TODO list](todo.md)
 
 > [!IMPORTANT]  
-> Last updated: `December 17 2026 @ 04:50 PM EST`
+> Last updated: `December 20 2026 @ 09:58 AM EST`
 
 ---
 
@@ -50,8 +50,8 @@ laying the ground for new refactors and codebase changes coming next update
   better show each step
 - When creating a package config template, more placeholder items are used
 - Command `inspect` has been rewritten (again), with a cleaner output.
-- When adding paths to a new package using command `create` (NOT the library),
-  it will throw an error.
+- When adding paths that contain `:` (a colon) to a new package using command
+  `create` (NOT the library), it will throw an error.
 
 ### Fixed
 
@@ -60,6 +60,10 @@ laying the ground for new refactors and codebase changes coming next update
 ### Developers
 
 These are changes that mainly affect people developing or building spf.
+
+> [!NOTE]  
+> Due to lots of internal changes, some entries in this section may be missing.
+> Lots of smaller changes have been left out, as they are insignificant.
 
 #### Added
 
