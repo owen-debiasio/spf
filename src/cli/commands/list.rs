@@ -17,15 +17,19 @@ pub fn list_packages(optional_string: &str) -> Result<(), Error> {
     let mut packages_found = 0;
 
     for installed in packages {
-        let metadata_cats = Package::from_installed(&installed)?.metadata.categories;
+        if !installed.contains(optional_string) {
+            continue;
+        }
+
+        let metadata = Package::from_installed(&installed)?.metadata;
 
         if *IN_DEBUG_MODE {
-            println!("DEBUG: metadata of '{installed}': {metadata_cats:?}")
+            println!("DEBUG: metadata of '{installed}': {metadata:#?}")
         }
 
         println!(
-            "> {installed} {}\n    > {}",
-            metadata_cats.version, metadata_cats.description
+            "> {installed} {}\n    > {}\n",
+            metadata.categories.version, metadata.categories.description
         );
 
         packages_found += 1
