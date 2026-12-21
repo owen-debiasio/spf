@@ -12,10 +12,7 @@ use std::{
 
 use crate::{
     cli::args::IN_DEBUG_MODE,
-    libs::{
-        metadata::{Categories, Meta},
-        package::Package,
-    },
+    libs::{metadata::Meta, package::Package},
 };
 
 #[derive(Debug)]
@@ -35,7 +32,7 @@ enum InputType {
 struct Inspector {
     input_type: InputType,
     input: String,
-    metadata: Categories,
+    metadata: Meta,
 }
 
 impl Inspector {
@@ -44,7 +41,7 @@ impl Inspector {
             // Checks metadata if all else fails
             input_type: InputType::MetadataConfig,
             input: input.to_string(),
-            metadata: Categories::new(),
+            metadata: Meta::new(),
         }
     }
 
@@ -62,17 +59,14 @@ impl Inspector {
 
     fn gather_info(&mut self) -> Result<(), Error> {
         self.metadata = match self.input_type {
-            InputType::Spf => Meta::from_package(&self.input)?.categories,
-            InputType::Installed => Package::from_installed(&self.input)?
-                .metadata
-                .categories
-                .to_owned(),
-            InputType::MetadataConfig => Meta::from(&self.input)?.categories,
+            InputType::Spf => Meta::from_package(&self.input)?,
+            InputType::Installed => Package::from_installed(&self.input)?.metadata,
+            InputType::MetadataConfig => Meta::from(&self.input)?,
         };
 
         // If nothing was assigned at all, it's a near-guarenteed chance it's
         // an invalid input
-        if self.metadata == Categories::new() {
+        if self.metadata == Meta::new() {
             return Err(Error::new(
                 InvalidInput,
                 "This doesn't look like a metadata/package config file, spf package, or installed package.",
@@ -87,7 +81,7 @@ impl Inspector {
             if thing.is_empty() { "N/A" } else { thing }
         }
 
-        let package = self.metadata;
+        let package = self.metadata.categories;
 
         let fields = [
             ("Name", package.name),

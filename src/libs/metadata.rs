@@ -292,7 +292,7 @@ impl Categories {
 /// // The extracted project name
 /// let extracted_value = metadata_contents.load_value(category_to_extract)?;
 /// ```
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, PartialEq)]
 pub struct Meta {
     pub contents: String,
     pub categories: Categories,
