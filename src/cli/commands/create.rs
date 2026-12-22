@@ -17,29 +17,39 @@ use crate::{
     libs::{metadata::Meta, package::Package},
 };
 
-pub fn create(package_config: String, mut output_location: String) -> Result<(), Error> {
+pub fn create<P>(package_config: P, output_location: P) -> Result<(), Error>
+where
+    P: AsRef<Path>,
+{
+    let package_config = package_config.as_ref();
     if package_config.is_empty() {
         println!("Package configuration not provided!");
 
         return Err(Error::from(InvalidInput));
-    } else if !Path::new(&package_config).exists() {
-        println!("Package configuration '{package_config}' not found!");
+    } else if !package_config.exists() {
+        println!(
+            "Package configuration '{}' not found!",
+            package_config.display()
+        );
 
         return Err(Error::from(NotFound));
     }
 
+    let output_location = output_location.as_ref();
+    let output_loc_display = output_location.display();
+
     println!(
-        "Building package '{package_config}'{}",
+        "Building package '{output_loc_display}'{}",
         if output_location.is_empty() {
             "...".to_string()
         } else {
-            format!(" to '{output_location}'...")
+            format!(" to '{output_loc_display}'...")
         }
     );
 
     println!("    Collecting metadata...");
 
-    let package_metadata = Meta::from(&package_config)?;
+    let package_metadata = Meta::from(package_config)?;
 
     if *IN_DEBUG_MODE {
         println!(
@@ -48,16 +58,12 @@ pub fn create(package_config: String, mut output_location: String) -> Result<(),
         );
     }
 
-    if output_location.is_empty() {
-        output_location = format!("{}.spf", package_metadata.categories.name);
-    }
-
     let mut package = Package::new(&package_metadata.categories.name);
 
     package.set_metadata(&package_metadata);
 
     if !output_location.is_empty() {
-        package.set_output_location(&output_location)
+        package.set_output_location(output_location)
     }
 
     println!("    Collecting paths...");
@@ -89,7 +95,7 @@ pub fn create(package_config: String, mut output_location: String) -> Result<(),
     println!("    Building...");
 
     match package.build() {
-        Ok(()) => println!("Done! Built to '{output_location}'"),
+        Ok(()) => println!("Done! Built to '{}'", output_location.display()),
         Err(err) => {
             let output_location = Path::new(&output_location);
 
