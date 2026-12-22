@@ -86,7 +86,7 @@ fn parse_spf_cli(collected_args: Args) -> Result<(), Error> {
 
         "list" => list_packages(&collected_args.second)?,
 
-        "template" => gen_meta_template(collected_args.second)?,
+        "template" => gen_meta_template(collected_args.second.into())?,
 
         "inspect" => inspect(collected_args.second)?,
 

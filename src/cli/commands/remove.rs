@@ -12,7 +12,6 @@ use std::{
         ErrorKind::{InvalidInput, NotFound, PermissionDenied},
         stdin,
     },
-    path::Path,
 };
 
 use crate::{
@@ -131,21 +130,21 @@ impl Remover {
             println!("    Removing installed files...");
 
             for path in &package_as_package.paths {
-                let path_as_path = Path::new(&path);
+                let display_path = path.display();
 
-                if !path_as_path.exists() {
-                    println!("        Path '{path}' not found... Skipping...");
+                if !path.exists() {
+                    println!("        Path '{display_path}' not found... Skipping...");
                     continue;
                 } else {
                     if *IN_DEBUG_MODE {
-                        println!("        Removing '{path}'...");
+                        println!("        Removing '{display_path}'...");
                     }
                 }
 
-                if path_as_path.is_dir() {
+                if path.is_dir() {
                     remove_dir_all(path)?;
                 } else {
-                    if path == &current_exe()?.to_string_lossy() {
+                    if path == &current_exe()? {
                         self_replace(path)?;
                     }
 

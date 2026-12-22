@@ -9,7 +9,7 @@ use std::{
         Error,
         ErrorKind::{InvalidData, InvalidInput},
     },
-    path::Path,
+    path::{Path, PathBuf},
     process::{Command, Stdio},
 };
 
@@ -41,8 +41,8 @@ impl Package {
     ///
     /// assert_eq!(format!("{PACKAGE_INSTALL_PATH}/{package_name}"), install_location);
     /// ```
-    pub fn get_install_location(&self) -> String {
-        format!("{PACKAGE_INSTALL_PATH}/{}", self.name)
+    pub fn get_install_location(&self) -> PathBuf {
+        PathBuf::from(PACKAGE_INSTALL_PATH).join(&self.name)
     }
 
     /// Takes an installed package and returns the determined installed paths.
@@ -53,8 +53,16 @@ impl Package {
     ///
     /// let installed_paths = package.get_installed_paths()?;
     /// ```
-    pub fn get_installed_paths(&self) -> Result<Vec<String>, Error> {
-        Ok(Meta::from(&self.package_path)?.get_paths())
+    pub fn get_installed_paths(&self) -> Result<Vec<PathBuf>, Error> {
+        let mut installed_paths = Vec::new();
+
+        let found_paths = Meta::from(&self.package_path)?.get_paths();
+
+        for path in found_paths {
+            installed_paths.push(PathBuf::from(path.packaged_paths));
+        }
+
+        Ok(installed_paths)
     }
 
     /// Loads an installed package.
@@ -111,7 +119,7 @@ impl Package {
                 Ok(path) => {
                     let package_meta = path.as_os_str().to_string_lossy();
 
-                    let package_name = Meta::from(&package_meta)?.categories.name;
+                    let package_name = Meta::from(&*package_meta)?.categories.name;
                     names.push(package_name);
                 }
                 Err(err) => {

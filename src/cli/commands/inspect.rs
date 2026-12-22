@@ -5,10 +5,7 @@
 //! Copyright (C) 2026 Owen Debiasio <owen.debiasio@gmail.com>
 //! SPDX-License-Identifier: GPL-3.0-or-later
 
-use std::{
-    env::temp_dir,
-    io::{Error, ErrorKind::InvalidInput},
-};
+use std::io::{Error, ErrorKind::InvalidInput};
 
 use crate::{
     cli::args::IN_DEBUG_MODE,
@@ -108,12 +105,10 @@ impl Inspector {
             ("Post-Uninstall", scripts.post_uninstall),
         ];
 
-        let tmp = temp_dir().to_string_lossy().to_string();
-
         for (type_, data) in script_fields {
             println!(
                 "    {type_}: {}",
-                make_unknown_if_empty(&data).trim_start_matches(&tmp)
+                if data.is_empty() { "No" } else { "Yes" }
             )
         }
     }

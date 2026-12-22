@@ -14,10 +14,7 @@ use std::{
 
 use crate::{
     cli::args::IN_DEBUG_MODE,
-    libs::{
-        metadata::{Meta, PackagedPaths},
-        package::Package,
-    },
+    libs::{metadata::Meta, package::Package},
 };
 
 pub fn create(package_config: String, mut output_location: String) -> Result<(), Error> {
@@ -66,13 +63,18 @@ pub fn create(package_config: String, mut output_location: String) -> Result<(),
     println!("    Collecting paths...");
 
     for path in package_metadata.get_paths() {
-        println!("        Adding path: '{path}'");
-
-        let path = PackagedPaths::from_formatted(path);
+        println!(
+            "        Adding path: '{}' to '{}'",
+            path.source.display(),
+            path.dest.display()
+        );
 
         for path in [&path.source, &path.dest] {
-            if path.contains(':') {
-                println!("Path '{path}' must not contain a colon (\":\")!");
+            if path.to_string_lossy().contains(':') {
+                println!(
+                    "Path '{}' must not contain a colon (\":\")!",
+                    path.display()
+                );
                 return Err(Error::from(InvalidInput));
             }
         }
@@ -89,16 +91,21 @@ pub fn create(package_config: String, mut output_location: String) -> Result<(),
     match package.build() {
         Ok(()) => println!("Done! Built to '{output_location}'"),
         Err(err) => {
-            if Path::new(&output_location).exists() {
-                remove_file(&output_location)?;
+            let output_location = Path::new(&output_location);
+
+            if output_location.exists() {
+                remove_file(output_location)?;
             }
 
-            let extracted = &output_location.trim_end_matches(".spf");
+            let extracted = output_location.file_stem().unwrap_or_default();
             if Path::new(extracted).exists() {
                 remove_file(extracted)?;
             }
 
-            println!("Failed to build package '{output_location}': {err}");
+            println!(
+                "Failed to build package '{}': {err}",
+                output_location.display()
+            );
 
             return Err(err);
         }

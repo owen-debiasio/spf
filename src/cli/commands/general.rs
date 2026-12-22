@@ -63,7 +63,7 @@ pub mod template {
         env::current_dir,
         fs::write,
         io::{Error, ErrorKind::InvalidInput},
-        path::{Path, PathBuf},
+        path::PathBuf,
     };
 
     /// Sample metadata contents to be printed. Every possible feature
@@ -109,27 +109,27 @@ path/to/file:/where/the/file/is/installed
     ///
     /// // Output location is `~/Documents/spf_template`
     /// ```
-    pub fn gen_meta_template(mut output_location: String) -> Result<(), Error> {
+    pub fn gen_meta_template(mut output_location: PathBuf) -> Result<(), Error> {
         if output_location.is_empty() {
-            output_location = current_dir()
-                .unwrap_or(PathBuf::from("./"))
-                .to_string_lossy()
-                .to_string();
+            output_location = current_dir()?
 
         // Output location has to be a directory because rust doesn't want to
         // listen to me
-        } else if !Path::new(&output_location).is_dir() {
+        } else if !output_location.is_dir() {
             println!("Please enter a directory to generate to.");
 
             return Err(Error::from(InvalidInput));
         }
 
-        output_location = format!("{output_location}/spf_template");
+        output_location = output_location.join("spf_template");
 
         // Write the contents
         write(&output_location, TEMPLATE_CONTENTS)?;
 
-        println!("Generated template at: {output_location}");
+        println!(
+            "Generated template at: {}",
+            output_location.to_string_lossy()
+        );
 
         Ok(())
     }

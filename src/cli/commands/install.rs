@@ -15,7 +15,7 @@ use std::{
         ErrorKind::{NotFound, PermissionDenied, Unsupported},
         Write, stdin,
     },
-    path::Path,
+    path::{Path, PathBuf},
 };
 
 use crate::{
@@ -32,8 +32,8 @@ use crate::{
 #[derive(Debug)]
 struct Installer {
     package: Package,
-    extracted_path: String,
-    extracted_meta: String,
+    extracted_path: PathBuf,
+    extracted_meta: PathBuf,
     is_confirmed: bool,
 }
 
@@ -44,45 +44,57 @@ impl Installer {
     }
 
     fn load(mut package: Package) -> Result<Self, Error> {
-        let temp_dir = temp_dir().to_string_lossy().to_string();
+        let temp_dir = temp_dir();
 
-        let extracted_path = format!("{temp_dir}/{}", package.as_extracted().package_path);
+        let extracted_path = PathBuf::from(&temp_dir).join(
+            package
+                .package_path
+                .file_stem()
+                .map(PathBuf::from)
+                .unwrap_or_default(),
+        );
 
-        if Path::new(&extracted_path).exists() {
+        if extracted_path.is_empty() {
+            println!("placeholder error")
+        }
+
+        if extracted_path.exists() {
             remove_dir_all(&extracted_path)?
         }
 
-        package.extract(&temp_dir)?;
+        package.extract(temp_dir)?;
 
-        let extracted_meta = format!("{extracted_path}/META");
-        let metadata = Meta::from(&extracted_meta)?;
+        let extracted_meta = &extracted_path.join("META");
+        let metadata = Meta::from(extracted_meta)?;
 
         package.name = metadata.categories.name.to_owned();
         package.metadata = metadata;
 
-        let make_extracted_path = |script: &str| -> String { format!("{extracted_path}/{script}") };
+        let make_script_path =
+            |script: &str| -> String { format!("{}/{script}", extracted_path.to_string_lossy()) };
 
         package.metadata.categories.scripts = Scripts {
-            pre_install: make_extracted_path(Scripts::PREINST),
-            post_install: make_extracted_path(Scripts::POSTINST),
-            pre_uninstall: make_extracted_path(Scripts::PREUNINST),
-            post_uninstall: make_extracted_path(Scripts::POSTUNINST),
+            pre_install: make_script_path(Scripts::PREINST),
+            post_install: make_script_path(Scripts::POSTINST),
+            pre_uninstall: make_script_path(Scripts::PREUNINST),
+            post_uninstall: make_script_path(Scripts::POSTUNINST),
         };
 
-        for path in Package::from_path(&extracted_path).get_packaged_fs()? {
-            let found_path = path.trim_start_matches(&extracted_path).to_string();
-
-            if found_path == "/META" {
+        for path in Package::from_path(&extracted_path)
+            .get_packaged_fs()
+            .unwrap_or_default()
+        {
+            if path.file_name().unwrap_or_default() == "META" {
                 continue;
             }
 
-            package.paths.push(found_path);
+            package.paths.push(path);
         }
 
         Ok(Self {
             package,
             extracted_path,
-            extracted_meta,
+            extracted_meta: extracted_meta.to_owned(),
             is_confirmed: false,
         })
     }
@@ -188,28 +200,33 @@ impl Installer {
 
         println!("    Copying Files...");
 
-        for path in &self.package.paths {
-            let source_path = format!("{}{path}", self.extracted_path);
+        for source in &self.package.paths {
+            let mut dest: PathBuf = source.components().skip(3).collect();
+            dest = PathBuf::from("/").join(dest);
 
-            if Scripts::file_is_script(path) {
+            if Scripts::file_is_script(&dest) {
                 continue;
-            } else if Path::new(&source_path).is_dir() {
-                create_dir_all(path)?
+            } else if Path::new(&source).is_dir() {
+                create_dir_all(dest)?
             } else {
                 if *IN_DEBUG_MODE {
-                    println!("        Copying \"{source_path}\" -> \"{path}\"");
+                    println!(
+                        "        Copying \"{}\" -> \"{}\"",
+                        source.display(),
+                        dest.display()
+                    );
                 }
 
                 // Replace the spf binary to prevent crashes. For some shitty reason
                 // it will crash otherwise. Don't ask me.
-                let spf_binary_path = current_exe()?.to_string_lossy().to_string();
-                if *path == spf_binary_path && Path::new(&spf_binary_path).exists() {
-                    self_replace(path)?;
+                let spf_binary_path = current_exe()?;
+                if *dest == spf_binary_path && spf_binary_path.exists() {
+                    self_replace(&dest)?;
                 }
 
-                copy(source_path, path)?;
+                copy(source, &dest)?;
 
-                project_meta_file.write_all(format!("{path}\n").as_bytes())?;
+                project_meta_file.write_all(format!("{}\n", dest.to_string_lossy()).as_bytes())?;
             }
         }
 
@@ -277,7 +294,7 @@ pub fn spf_install(package_path: String) -> Result<(), Error> {
             Err(err) => {
                 println!(
                     "Failed to initialize installation for '{}': {err}",
-                    installer_information.package.package_path
+                    installer_information.package.package_path.display()
                 );
                 return Err(err);
             }

@@ -6,15 +6,21 @@
 
 use crate::{VERSION, libs::package::Package};
 use std::{
+    ffi::OsStr,
     fs::{OpenOptions, read_to_string, remove_dir_all},
     io::{Error, ErrorKind, Write},
-    path::Path,
+    path::{Path, PathBuf},
 };
 
 /// Where spf package metadata is installed to.
 pub static PACKAGE_INSTALL_PATH: &str = "/usr/share/spf/packages/";
 
-/// Constructs the definitions of paths of package scripts
+/// Constructs the definitions of paths of package scripts.
+///
+/// NOTE: These can both store paths and raw script contents.
+///
+/// The data type will be [`String`] rather than [`Path`] or
+/// something because of this.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Scripts {
     pub pre_install: String,
@@ -90,29 +96,36 @@ impl Scripts {
 
             &package.extract_to_tmp_and_return_location()?
         } else {
-            &package.package_path
+            &package.package_path.to_string_lossy().into_owned()
         };
 
-        let mut scripts = Self::new();
+        let mut retrieved_fs = Package::from_path(package_path)
+            .get_packaged_fs()
+            .unwrap_or_default();
 
-        let mut retrieved_fs = Package::from_path(package_path).get_packaged_fs()?;
         retrieved_fs.retain(|path| Scripts::file_is_script(path));
 
         if Path::new(package_path).exists() && enable_deletion {
             remove_dir_all(package_path)?;
         }
 
-        for path in retrieved_fs {
-            let stripped_path = path
-                .strip_prefix(package_path)
-                .and_then(|stripper| stripper.strip_prefix('/'))
-                .unwrap_or(&path);
+        let mut scripts = Self::new();
 
-            match stripped_path {
-                Self::PREINST => scripts.pre_install = path,
-                Self::POSTINST => scripts.post_install = path,
-                Self::PREUNINST => scripts.pre_uninstall = path,
-                Self::POSTUNINST => scripts.post_uninstall = path,
+        for mut path in retrieved_fs {
+            path = path.components().skip(2).collect::<PathBuf>();
+
+            let stripped_path = PathBuf::from("/")
+                .join(path)
+                .file_name()
+                .unwrap_or_default()
+                .to_string_lossy()
+                .to_string();
+
+            match stripped_path.as_str() {
+                Self::PREINST => scripts.pre_install = stripped_path,
+                Self::POSTINST => scripts.post_install = stripped_path,
+                Self::PREUNINST => scripts.pre_uninstall = stripped_path,
+                Self::POSTUNINST => scripts.post_uninstall = stripped_path,
                 _ => continue,
             }
         }
@@ -178,8 +191,10 @@ impl Scripts {
     ///
     /// assert!(file_is_script(path))
     /// ```
-    pub fn file_is_script(path: &str) -> bool {
-        Self::TYPES.iter().any(|&script| path.ends_with(script))
+    pub fn file_is_script(path: impl AsRef<Path>) -> bool {
+        Self::TYPES
+            .iter()
+            .any(|&script| path.as_ref().file_name() == Some(OsStr::new(script)))
     }
 }
 
@@ -320,7 +335,7 @@ impl Meta {
     /// // (`metadata_file` in this case).
     /// let metadata_contents = Meta::from(metadata_file)?;
     /// ```
-    pub fn from(loaded_meta_file_path: &str) -> Result<Self, Error> {
+    pub fn from(loaded_meta_file_path: impl AsRef<Path>) -> Result<Self, Error> {
         let meta_file_contents = read_to_string(loaded_meta_file_path)?;
 
         let mut meta = Self {
@@ -340,12 +355,12 @@ impl Meta {
     ///
     /// let meta = Meta::from_package(package_path)?;
     /// ```
-    pub fn from_package(package_path: &str) -> Result<Self, Error> {
+    pub fn from_package(package_path: impl AsRef<Path>) -> Result<Self, Error> {
         let package = Package::from_path(package_path);
 
         let extract_path = package.extract_to_tmp_and_return_location()?;
 
-        let mut meta_result = Meta::from(&format!("{extract_path}/META"))?;
+        let mut meta_result = Meta::from(format!("{extract_path}/META"))?;
         meta_result.categories.scripts = Scripts::from_package(&package)?;
 
         let _ = remove_dir_all(&extract_path);
@@ -469,8 +484,8 @@ impl Meta {
     ///
     /// let paths = package.get_paths();
     /// ```
-    pub fn get_paths(&self) -> Vec<String> {
-        let mut paths: Vec<String> = Vec::new();
+    pub fn get_paths(&self) -> Vec<PackagedPaths> {
+        let mut paths = Vec::new();
 
         let mut header_is_read = false;
 
@@ -484,7 +499,7 @@ impl Meta {
                 break;
             }
 
-            paths.push(entry.to_string());
+            paths.push(PackagedPaths::from_formatted(entry.to_string()));
         }
 
         paths
@@ -494,8 +509,17 @@ impl Meta {
 /// Construct paths used in metadata
 #[derive(Clone, Debug)]
 pub struct PackagedPaths {
-    pub source: String,
-    pub dest: String,
+    pub source: PathBuf,
+    pub dest: PathBuf,
+
+    /// How paths are stored in a package config.
+    ///
+    /// It would be something like:
+    ///
+    /// `./source/file:/dest/of/file`
+    ///
+    /// - `./source/file` is the source file
+    /// - `/dest/of/file` is the destination of the file
     pub packaged_paths: String,
 }
 
@@ -516,8 +540,8 @@ impl PackagedPaths {
     #[allow(unused)]
     pub const fn new() -> Self {
         Self {
-            source: String::new(),
-            dest: String::new(),
+            source: PathBuf::new(),
+            dest: PathBuf::new(),
             packaged_paths: String::new(),
         }
     }
@@ -534,10 +558,17 @@ impl PackagedPaths {
     /// assert_eq!(source, paths.source);
     /// assert_eq!(dest, paths.dest);
     /// ```
-    pub fn from_source_dest(source: &str, dest: &str) -> Self {
+    pub fn from_source_dest<P>(source: P, dest: P) -> Self
+    where
+        P: AsRef<Path>,
+    {
+        fn make_pathbuf(thing: impl AsRef<Path>) -> PathBuf {
+            thing.as_ref().to_path_buf()
+        }
+
         Self {
-            source: source.to_string(),
-            dest: dest.to_string(),
+            source: make_pathbuf(&source),
+            dest: make_pathbuf(&dest),
             packaged_paths: Self::into_spf_path(source, dest),
         }
     }
@@ -552,8 +583,8 @@ impl PackagedPaths {
     /// assert_eq!(config, paths.packaged_path);
     /// ```
     pub fn from_formatted(packaged_paths: String) -> Self {
-        fn make_string(thing: Option<&str>) -> String {
-            thing.unwrap_or_default().to_string()
+        fn make_pathbuf(thing: Option<&str>) -> PathBuf {
+            PathBuf::from(thing.unwrap_or_default())
         }
 
         let mut paths_split = packaged_paths.split(':');
@@ -561,8 +592,8 @@ impl PackagedPaths {
         let (source, dest) = (paths_split.next(), paths_split.next_back());
 
         Self {
-            source: make_string(source),
-            dest: make_string(dest),
+            source: make_pathbuf(source),
+            dest: make_pathbuf(dest),
             packaged_paths,
         }
     }
@@ -578,8 +609,15 @@ impl PackagedPaths {
     ///
     /// assert_eq!(spf_formatted, &format!("{source}:{dest}"));
     /// ```
-    pub fn into_spf_path(source: &str, dest: &str) -> String {
-        format!("{source}:{dest}")
+    pub fn into_spf_path<P>(source: P, dest: P) -> String
+    where
+        P: AsRef<Path>,
+    {
+        fn make_str(thing: impl AsRef<Path>) -> String {
+            thing.as_ref().to_string_lossy().to_string()
+        }
+
+        format!("{}:{}", make_str(source), make_str(dest))
     }
 
     /// Make sure that the paths entered follow the standards correctly.
@@ -604,7 +642,7 @@ impl PackagedPaths {
         } else if !Path::new(&self.source).exists() {
             return Err(Error::new(
                 ErrorKind::NotFound,
-                format!("Source path not found: {}", self.source),
+                format!("Source path not found: {}", self.source.display()),
             ));
         }
 
@@ -616,7 +654,10 @@ impl PackagedPaths {
         } else if !self.dest.starts_with("/") {
             return Err(Error::new(
                 ErrorKind::InvalidFilename,
-                format!("Destination path must start from the root: {}", self.dest),
+                format!(
+                    "Destination path must start from the root: {}",
+                    self.dest.display()
+                ),
             ));
         }
 

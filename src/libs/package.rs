@@ -8,9 +8,10 @@ use xz2::{read::XzDecoder, write::XzEncoder};
 
 use std::{
     env::temp_dir,
+    error::Error as stdError,
     fs::{File, copy, create_dir, create_dir_all, remove_dir_all, write},
-    io::{Error, ErrorKind},
-    path::Path,
+    io::Error,
+    path::{Path, PathBuf},
 };
 
 use tar::{Archive, Builder};
@@ -24,14 +25,14 @@ pub struct Package {
     pub name: String,
 
     /// Path of the package (extracted or .spf file)
-    pub package_path: String,
+    pub package_path: PathBuf,
 
     /// The package metadata
     pub metadata: Meta,
 
     /// Paths inside the file. Could be be packaged paths or the
     /// installed paths,
-    pub paths: Vec<String>,
+    pub paths: Vec<PathBuf>,
 }
 
 // This implementation is for intializing, loading, and other utilities
@@ -50,13 +51,18 @@ impl Package {
     /// let name_of_package = String::from("test");
     ///
     /// let package = Package::new(name_of_package);
+    ///
+    /// // Note: if no output path is provided, the resulting package (if built)
+    /// // will be `test.spf`
     /// ```
     pub fn new(name: &str) -> Self {
-        let default_output = format!("{name}.spf");
+        // This sets the
+        let mut package_path = PathBuf::from(name);
+        package_path.set_extension("spf");
 
         Self {
             name: name.to_string(),
-            package_path: default_output,
+            package_path,
             metadata: Meta::new(),
             paths: Vec::new(),
         }
@@ -76,18 +82,18 @@ impl Package {
     ///
     /// ```
     #[allow(unused)]
-    pub fn from(package_path: &str) -> Result<Self, Error> {
-        let metadata = Meta::from_package(package_path)?;
+    pub fn from(package_path: impl AsRef<Path>) -> Result<Self, Error> {
+        let metadata = Meta::from_package(&package_path)?;
         let categories = metadata.clone().categories;
 
         let mut package = Self {
             name: categories.name,
-            package_path: package_path.to_string(),
+            package_path: package_path.as_ref().to_path_buf(),
             metadata,
             paths: Vec::new(),
         };
 
-        package.paths = package.get_packaged_fs()?;
+        package.paths = package.get_packaged_fs().unwrap_or_default();
 
         Ok(package)
     }
@@ -100,10 +106,10 @@ impl Package {
     ///
     /// assert_eq!(package_path, package.package_path)
     /// ```
-    pub fn from_path(package_path: &str) -> Self {
+    pub fn from_path(package_path: impl AsRef<Path>) -> Self {
         Self {
             name: String::new(),
-            package_path: package_path.to_string(),
+            package_path: package_path.as_ref().to_path_buf(),
             metadata: Meta::new(),
             paths: Vec::new(),
         }
@@ -120,16 +126,15 @@ impl Package {
     ///
     /// assert_eq!("test/spf", package.as_extracted().package_path)
     /// ```
+    #[allow(unused)]
     pub fn as_extracted(&self) -> Self {
-        let package_path = Path::new(&self.package_path.trim_end_matches("spf"))
-            .file_stem()
-            .unwrap_or_default()
-            .to_string_lossy()
-            .to_string();
-
         Self {
             name: self.name.clone(),
-            package_path,
+            package_path: self
+                .package_path
+                .file_stem()
+                .map(PathBuf::from)
+                .unwrap_or_default(),
             metadata: self.metadata.clone(),
             paths: self.paths.clone(),
         }
@@ -147,7 +152,7 @@ impl Package {
     /// let destination = "./output";
     /// package.extract(destination)?;
     /// ```
-    pub fn extract(&self, destination: &str) -> Result<(), Error> {
+    pub fn extract(&self, destination: impl AsRef<Path>) -> Result<(), Error> {
         let archive = File::open(&self.package_path)?;
 
         Archive::new(XzDecoder::new(archive)).unpack(destination)?;
@@ -167,24 +172,11 @@ impl Package {
     ///
     /// package.as_extracted().get_packaged_fs()?;
     /// ```
-    pub fn get_packaged_fs(&self) -> Result<Vec<String>, Error> {
-        let package_extracted = &self.package_path;
+    pub fn get_packaged_fs(&self) -> Result<Vec<PathBuf>, Box<dyn stdError>> {
+        let paths: Vec<PathBuf> = glob(&format!("{}/**/*", self.package_path.to_string_lossy()))?
+            .collect::<Result<_, _>>()?;
 
-        let collected_paths = match glob(&format!("{package_extracted}/**/*")) {
-            Ok(paths) => paths,
-            Err(err) => {
-                return Err(Error::new(
-                    ErrorKind::InvalidData,
-                    format!("Failed to read path `{package_extracted}`: {err}"),
-                ));
-            }
-        };
-
-        let paths_clean: Vec<String> = collected_paths
-            .map(|path| path.unwrap_or_default().to_string_lossy().to_string())
-            .collect();
-
-        Ok(paths_clean)
+        Ok(paths)
     }
 
     /// Verifies if the package loaded is an spf package.
@@ -234,8 +226,8 @@ impl Package {
     /// let output = String::from("./test_output.spf");
     /// package.set_output_location(output);
     /// ```
-    pub fn set_output_location(&mut self, package_path: &str) {
-        self.package_path = package_path.to_string();
+    pub fn set_output_location(&mut self, package_path: impl AsRef<Path>) {
+        self.package_path = package_path.as_ref().to_path_buf();
     }
 
     /// Adds the definition of source and destination paths.
@@ -252,9 +244,13 @@ impl Package {
     ///
     /// package.add_path(source, dest);
     /// ```
-    pub fn add_path(&mut self, source: &str, dest: &str) {
-        self.paths
-            .push(PackagedPaths::from_source_dest(source, dest).packaged_paths);
+    pub fn add_path<P>(&mut self, source: P, dest: P)
+    where
+        P: AsRef<Path>,
+    {
+        let path_config = PackagedPaths::from_source_dest(source, dest).packaged_paths;
+
+        self.paths.push(PathBuf::from(path_config));
     }
 
     /// Builds and assembles the package.
@@ -270,23 +266,19 @@ impl Package {
     /// package.build()?
     /// ```
     pub fn build(self) -> Result<(), Error> {
-        let raw_folder_name = Path::new(&self.package_path)
-            .file_name()
-            .unwrap_or_default()
-            .to_string_lossy()
-            .to_string();
+        let package_file = PathBuf::from(&self.package_path);
 
-        let raw_folder_path = raw_folder_name.trim_end_matches(".spf");
-        let raw_folder = Path::new(raw_folder_path);
+        let extracted_path = package_file.file_stem().unwrap_or_default();
+        let extracted_pathbuf = PathBuf::from(extracted_path);
 
-        if raw_folder.exists() {
-            remove_dir_all(raw_folder_path)?;
+        if extracted_pathbuf.exists() {
+            remove_dir_all(&extracted_pathbuf)?;
         }
 
-        create_dir(raw_folder_path)?;
+        create_dir(extracted_path)?;
 
         write(
-            format!("{raw_folder_path}/META"),
+            extracted_pathbuf.join("META"),
             Meta::construct_contents(&self.metadata.categories).join("\n"),
         )?;
 
@@ -302,37 +294,34 @@ impl Package {
         for (src, dest_name) in script_mappings {
             let src_path = Path::new(src);
             if src_path.exists() {
-                copy(src_path, Path::new(raw_folder_path).join(dest_name))?;
+                copy(src_path, extracted_pathbuf.join(dest_name))?;
             }
         }
 
         for path in self.paths {
-            let package_path = PackagedPaths::from_formatted(path);
-
+            let package_path = PackagedPaths::from_formatted(path.to_string_lossy().to_string());
             package_path.verify()?;
 
-            // Fucking bindings man... lmk if there's a better way around this
-            let file_dest_str = format!("{raw_folder_path}{}", package_path.dest);
-            let file_dest = Path::new(&file_dest_str);
+            let relative: PathBuf = package_path.dest.components().skip(1).collect();
+            let dest = extracted_pathbuf.join(relative);
 
-            if let Some(parent_dir) = file_dest.parent() {
+            if let Some(parent_dir) = dest.parent() {
                 create_dir_all(parent_dir)?;
             }
 
-            copy(package_path.source, file_dest)?;
+            copy(&package_path.source, &dest)?;
         }
 
         let archive_file = File::create(&self.package_path)?;
-
         let mut archive = Builder::new(XzEncoder::new(&archive_file, 6));
 
-        if let Some(path) = raw_folder.file_name() {
-            archive.append_dir_all(path, raw_folder_path)?;
+        if let Some(archive_root) = extracted_pathbuf.file_name() {
+            archive.append_dir_all(archive_root, &extracted_pathbuf)?;
         }
 
         archive.finish()?;
 
-        remove_dir_all(raw_folder_path)?;
+        remove_dir_all(extracted_pathbuf)?;
 
         Ok(())
     }
@@ -351,15 +340,16 @@ impl Package {
     /// assert_eq!(location, "/tmp/package".to_string());
     /// ```
     pub fn extract_to_tmp_and_return_location(&self) -> Result<String, Error> {
-        let tmp = temp_dir().to_string_lossy().into_owned();
-        let location = format!("{tmp}/{}", self.as_extracted().package_path);
+        let tmp = temp_dir();
+
+        let location = tmp.join(self.package_path.file_stem().unwrap_or_default());
 
         if Path::new(&location).exists() {
             remove_dir_all(&location)?;
         }
 
-        self.extract(&tmp)?;
+        self.extract(tmp)?;
 
-        Ok(location)
+        Ok(location.to_string_lossy().into_owned())
     }
 }
