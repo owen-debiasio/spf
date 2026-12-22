@@ -18,9 +18,11 @@ delayed, removed, or added to the list.
 
 <!-- markdownlint-disable MD013 -->
 
-| Feature                           | Priority | Due Date (version) |
-| --------------------------------- | -------- | ------------------ |
-| Restructure and clean up codebase | Medium   | v1.0.0             |
+| Feature                                                                         | Priority  | Due Date (version) |
+| ------------------------------------------------------------------------------- | --------- | ------------------ |
+| Restructure and clean up codebase                                               | Low       | v1.0.0             |
+| Use `Path` and `Pathbuf` instead of using paths as strings in libraries and cli | Undecided | v1.0.0             |
+| Add a `.toml` configuration system for spf cli                                  | Undecided | v1.0.0             |
 
 <!-- markdownlint-enable MD013 -->
 
@@ -39,9 +41,7 @@ dropped out of the list at any point.
 | --------------------------------------------------------------------------------------------- | --------- | ------------------ |
 | Implement custom spf errors (via something like `error.rs`) for libraries, `anyhow` for CLI   | Undecided | v1.0.0             |
 | Unit Tests (via `cargo test`)                                                                 | Undecided | v1.0.0             |
-| Add a `.toml` configuration system for spf cli                                                | Undecided | v1.0.0             |
 | Ability to install packages through a remote repository using a remote package installer tool | Undecided | v1.0.0             |
-| Use `Path` and `Pathbuf` instead of using paths as strings in libraries and cli               | Undecided | v1.0.0             |
 | Make the spf libraries, remote package installer, and the cli separate workspaces             | Undecided | v1.0.0             |
 | Pull Request/Issue templates for Github repository                                            | Undecided | v1.0.0             |
 | Rewrite and create new documentation in [the docs directory](./docs/)                         | Undecided | v1.0.0             |
