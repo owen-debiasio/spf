@@ -1,7 +1,7 @@
 # spf Roadmap
 
 > [!IMPORTANT]  
-> Last updated: `December 20, 2026 @ 10:09 AM EST`
+> Last updated: `December 20, 2026 @ 12:40 PM EST`
 
 Here's an idea list that I've thrown together of things I want to add/change
 over time. These are only IDEAS and are not guaranteed to be implemented.
@@ -21,7 +21,7 @@ delayed, removed, or added to the list.
 | Feature                                                                         | Priority  | Due Date (version) |
 | ------------------------------------------------------------------------------- | --------- | ------------------ |
 | Restructure and clean up codebase                                               | Low       | v1.0.0             |
-| Use `Path` and `Pathbuf` instead of using paths as strings in libraries and cli | Undecided | v1.0.0             |
+| Use `Path` and `Pathbuf` instead of using paths as strings in libraries and cli | High      | v1.0.0             |
 | Add a `.toml` configuration system for spf cli                                  | Undecided | v1.0.0             |
 
 <!-- markdownlint-enable MD013 -->
