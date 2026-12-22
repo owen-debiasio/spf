@@ -27,7 +27,7 @@ mod libs;
 /// let spf_version = VERSION;
 /// println!("{spf_version}")
 /// ```
-pub static VERSION: &str = "v0.9.0";
+pub static VERSION: &str = "v1.0.0";
 
 fn main() {
     // Intro
