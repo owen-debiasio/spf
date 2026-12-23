@@ -8,9 +8,30 @@ Waiting for new features? Check out the status of them in these related pages:
 - [TODO list](todo.md)
 
 > [!IMPORTANT]  
-> Last updated: `December 20 2026 @ 09:58 AM EST`
+> Last updated: `December 22 2026 @ 07:22 PM EST`
 
 ---
+
+## v1.0.0 🎉
+
+**Full Changelog**:
+<https://github.com/owen-debiasio/spf/compare/v0.9.0...v1.0.0>
+
+Finally! This update has been the biggest for spf so far! This update brings
+loads of new features, code rewrites, and many more!
+
+### Changes
+
+- Console output for creating packages has been modified slightly
+
+### Developers
+
+These are changes that mainly affect people developing or building spf.
+
+#### Changed
+
+- Instead of using individual strings to represent paths, structs such as `Path`
+  and `PathBuf` will be used instead.
 
 ## v0.9.0
 
