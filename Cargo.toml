@@ -12,7 +12,9 @@ glob = "0.3.4"
 nix = { version = "0.32.0", features = ["user"] }
 self-replace = "1.5.1"
 semver = "1.0.28"
+serde = { version = "1.0.230", features = ["derive"] }
 tar = { version = "0.4.47", default-features = false }
+toml = { version = "1.2.3", default-features = false, features = ["parse", "serde"] }
 xz2 = "0.1.7"
 
 [profile.release]
