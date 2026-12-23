@@ -145,7 +145,7 @@ impl Scripts {
             Stdio::null()
         };
 
-        let shell = &CONFIG.shell.as_deref().unwrap_or("bash");
+        let shell = CONFIG.shell.as_deref().unwrap_or("bash");
 
         if *IN_DEBUG_MODE {
             println!("DEBUG: Script runner is using shell: {shell}")
