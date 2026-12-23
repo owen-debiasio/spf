@@ -8,7 +8,7 @@ Waiting for new features? Check out the status of them in these related pages:
 - [TODO list](todo.md)
 
 > [!IMPORTANT]  
-> Last updated: `December 22 2026 @ 07:22 PM EST`
+> Last updated: `December 23 2026 @ 08:48 AM EST`
 
 ---
 
@@ -20,15 +20,27 @@ Waiting for new features? Check out the status of them in these related pages:
 Finally! This update has been the biggest for spf so far! This update brings
 loads of new features, code rewrites, and many more!
 
+### Added
+
+- Configuring of spf cli via a `.toml`-based configuration file, located in
+  `/etc/spf.toml`
+  - The following keys have been added:
+    - `shell` (string), determines the shell used to run package scripts
+
 ### Changed
 
 - Console output for creating packages has been modified slightly
 - When inspecting a package, scripts will either be shows as `Yes` or `No`
   depending on if they have that type of script
+- You can now configure which shell is used when running package scripts
 
 ### Developers
 
 These are changes that mainly affect people developing or building spf.
+
+#### Added
+
+- Dependencies `toml` and `serde` (latest versions)
 
 #### Changed
 
