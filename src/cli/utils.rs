@@ -14,7 +14,7 @@ use std::{
 use glob::glob;
 
 use crate::{
-    cli::args::IN_DEBUG_MODE,
+    cli::{args::IN_DEBUG_MODE, config::CONFIG},
     libs::{
         metadata::{Meta, PACKAGE_INSTALL_PATH, Scripts},
         package::Package,
@@ -122,10 +122,8 @@ impl Package {
 impl Scripts {
     /// Runs a script. Could be either a file or raw script contents.
     ///
-    /// Right now (as of December 4, 2026), `bash` is used as a shell.
-    /// This will change in the future.
-    ///
-    /// TODO: Make shell configurable
+    /// `bash` is used as a fallback if no shell is provided otherwise
+    /// in the config path.
     ///
     /// Using a script file
     /// ```
@@ -147,8 +145,13 @@ impl Scripts {
             Stdio::null()
         };
 
-        // TODO: Make this configurable in the future
-        let mut command = Command::new("bash");
+        let shell = &CONFIG.shell.as_deref().unwrap_or("bash");
+
+        if *IN_DEBUG_MODE {
+            println!("DEBUG: Script runner is using shell: {shell}")
+        }
+
+        let mut command = Command::new(shell);
 
         let runner = if Path::new(script).exists() {
             command.arg(script)
