@@ -4,6 +4,7 @@
 //! SPDX-License-Identifier: GPL-3.0-or-later
 
 use std::{
+    env::current_dir,
     io::{
         Error,
         ErrorKind::{InvalidInput, NotFound},
@@ -13,36 +14,50 @@ use std::{
 
 use crate::libs::package::Package;
 
-pub fn extractor(package_path: &str, output: &str) -> Result<(), Error> {
+pub fn extractor<P>(package_path: P, output: P) -> Result<(), Error>
+where
+    P: AsRef<Path>,
+{
     let package = Package::from_path(package_path);
 
-    if package_path.is_empty() {
+    if package.package_path.is_empty() {
         println!("Please provide a package.");
 
         return Err(Error::from(InvalidInput));
-    } else if !Path::new(package_path).exists() {
-        println!("Package '{package_path}' not found!");
+    } else if !package.package_path.exists() {
+        println!("Package '{}' not found!", package.package_path.display());
 
         return Err(Error::from(NotFound));
     } else if !package.is_spf_package() {
-        println!("Package '{package_path}' does not look like a valid package!");
+        println!(
+            "Package '{}' does not look like a valid package!",
+            package.package_path.display()
+        );
 
         return Err(Error::from(InvalidInput));
     }
 
+    let mut output = output.as_ref().to_path_buf();
+
+    output = if output.is_empty() || output == current_dir()? {
+        current_dir()?
+    } else {
+        output
+    };
+
     println!(
-        "Extracting '{package_path}' to './{}'...",
-        if output == "." || output.is_empty() {
-            package_path.trim_end_matches(".spf")
-        } else {
-            output
-        }
+        "Extracting '{}' to '{}'...",
+        package.package_path.display(),
+        output.display()
     );
 
     match package.extract(output) {
         Ok(()) => (),
         Err(err) => {
-            println!("Failed to extract archive {package_path}: {err}");
+            println!(
+                "Failed to extract archive {}: {err}",
+                package.package_path.display()
+            );
             return Err(err);
         }
     }
