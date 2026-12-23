@@ -18,11 +18,10 @@ delayed, removed, or added to the list.
 
 <!-- markdownlint-disable MD013 -->
 
-| Feature                                                                         | Priority  | Due Date (version) |
-| ------------------------------------------------------------------------------- | --------- | ------------------ |
-| Restructure and clean up codebase                                               | Low       | v1.0.0             |
-| Use `Path` and `Pathbuf` instead of using paths as strings in libraries and cli | High      | v1.0.0             |
-| Add a `.toml` configuration system for spf cli                                  | Undecided | v1.0.0             |
+| Feature                                        | Priority  | Due Date (version) |
+| ---------------------------------------------- | --------- | ------------------ |
+| Restructure and clean up codebase              | Low       | v1.0.0             |
+| Add a `.toml` configuration system for spf cli | Undecided | v1.0.0             |
 
 <!-- markdownlint-enable MD013 -->
 
