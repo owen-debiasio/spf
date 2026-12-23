@@ -1,7 +1,7 @@
 # spf TODO
 
 > [!IMPORTANT]  
-> Last updated: `December 23, 2026 @ 08:47 AM EST`
+> Last updated: `December 23, 2026 @ 03:15 PM EST`
 
 Related:
 
@@ -17,9 +17,9 @@ Related:
 
 <!-- markdownlint-disable MD013 -->
 
-| Task                                        | Location     | Status      | Priority | Due Date |
-| ------------------------------------------- | ------------ | ----------- | -------- | -------- |
-| Make spf cli configurable with .toml config | `cli::*`     | WIP         | High     | v1.0.0   |
-| Fix doc-comments if needed                  | Project-Wide | Not Started | N/A      | v1.0.0   |
+| Task                                        | Location     | Status | Priority | Due Date |
+| ------------------------------------------- | ------------ | ------ | -------- | -------- |
+| Make spf cli configurable with .toml config | `cli::*`     | WIP    | High     | v1.0.0   |
+| Fix doc-comments if needed                  | Project-Wide | WIP    | Low      | v1.0.0   |
 
 <!-- markdownlint-enable MD013 -->
