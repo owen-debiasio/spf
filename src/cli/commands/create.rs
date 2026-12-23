@@ -39,11 +39,12 @@ where
     let output_loc_display = output_location.display();
 
     println!(
-        "Building package '{output_loc_display}'{}",
+        "Building package from '{}'{}...",
+        package_config.display(),
         if output_location.is_empty() {
-            "...".to_string()
+            "".to_string()
         } else {
-            format!(" to '{output_loc_display}'...")
+            format!(" to '{output_loc_display}'")
         }
     );
 
@@ -94,23 +95,21 @@ where
 
     println!("    Building...");
 
-    match package.build() {
-        Ok(()) => println!("Done! Built to '{}'", output_location.display()),
+    match package.clone().build() {
+        Ok(()) => println!("\nDone! Built to '{}'", package.package_path.display()),
         Err(err) => {
-            let output_location = Path::new(&output_location);
-
-            if output_location.exists() {
-                remove_file(output_location)?;
+            if package.package_path.exists() {
+                remove_file(&package.package_path)?;
             }
 
-            let extracted = output_location.file_stem().unwrap_or_default();
+            let extracted = package.package_path.file_stem().unwrap_or_default();
             if Path::new(extracted).exists() {
                 remove_file(extracted)?;
             }
 
             println!(
                 "Failed to build package '{}': {err}",
-                output_location.display()
+                package.package_path.display()
             );
 
             return Err(err);
