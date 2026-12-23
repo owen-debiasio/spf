@@ -192,11 +192,11 @@ impl Package {
     /// assert_eq!(package.is_spf_package(), true)
     /// ```
     pub fn is_spf_package(&self) -> bool {
-        let path = Path::new(&self.package_path);
-        path.extension()
+        self.package_path
+            .extension()
             .is_some_and(|ext| ext.eq_ignore_ascii_case("spf"))
-            && path.is_file()
-            && path.exists()
+            && self.package_path.is_file()
+            && self.package_path.exists()
     }
 }
 
@@ -344,7 +344,7 @@ impl Package {
 
         let location = tmp.join(self.package_path.file_stem().unwrap_or_default());
 
-        if Path::new(&location).exists() {
+        if location.exists() {
             remove_dir_all(&location)?;
         }
 
