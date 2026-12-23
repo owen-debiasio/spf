@@ -31,7 +31,6 @@ mod libs;
 pub static VERSION: &str = "v1.0.0";
 
 fn main() {
-    // Intro
     println!("spf-{VERSION}\n");
 
     let collected_args = Args::from_passed();
