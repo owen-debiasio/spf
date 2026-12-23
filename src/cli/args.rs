@@ -31,10 +31,6 @@ use std::{env::args, sync::LazyLock};
 /// ```
 #[derive(Debug, Clone)]
 pub struct Args {
-    /// Everything passed
-    #[allow(unused)]
-    pub all: Vec<String>,
-
     /// Commands, subcommands, etc
     pub commands: Vec<String>,
 
@@ -100,7 +96,6 @@ impl Args {
     /// let passed_args = Args::from_passed();
     ///
     /// let manual: Args {
-    ///     all: Args::return_args(),
     ///     commands: vec![
     ///         "create".to_string(),
     ///         "./test/example_config".to_string(),
@@ -132,7 +127,6 @@ impl Args {
         flags.retain(|arg| starts_with_dash(arg));
 
         Self {
-            all: args,
             commands: commands.clone(),
             flags,
             root: make_string(commands.first()),

@@ -68,36 +68,6 @@ impl Package {
         }
     }
 
-    /// Retrieve all information from a package
-    ///
-    /// This includes:
-    ///
-    /// - Name
-    /// - Metadata
-    /// - Path of package
-    /// - Packaged paths
-    ///
-    /// ```
-    /// let package = Package::from("./path/to/package.spf")?;
-    ///
-    /// ```
-    #[allow(unused)]
-    pub fn from(package_path: impl AsRef<Path>) -> Result<Self, Error> {
-        let metadata = Meta::from_package(&package_path)?;
-        let categories = metadata.clone().categories;
-
-        let mut package = Self {
-            name: categories.name,
-            package_path: package_path.as_ref().to_path_buf(),
-            metadata,
-            paths: Vec::new(),
-        };
-
-        package.paths = package.get_packaged_fs().unwrap_or_default();
-
-        Ok(package)
-    }
-
     /// Loads an spf package and stores the path only.
     ///
     /// ```
@@ -112,31 +82,6 @@ impl Package {
             package_path: package_path.as_ref().to_path_buf(),
             metadata: Meta::new(),
             paths: Vec::new(),
-        }
-    }
-
-    /// Treats the package path as it would be if the package
-    /// would be extracted.
-    ///
-    /// Everything else (metadata, name, etc) remains the same.
-    ///
-    /// ```
-    /// let package_path = String::from("test/spf.spf");
-    /// let package = Package::from(package_path)?;
-    ///
-    /// assert_eq!("test/spf", package.as_extracted().package_path)
-    /// ```
-    #[allow(unused)]
-    pub fn as_extracted(&self) -> Self {
-        Self {
-            name: self.name.clone(),
-            package_path: self
-                .package_path
-                .file_stem()
-                .map(PathBuf::from)
-                .unwrap_or_default(),
-            metadata: self.metadata.clone(),
-            paths: self.paths.clone(),
         }
     }
 

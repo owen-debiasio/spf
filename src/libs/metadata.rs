@@ -7,8 +7,8 @@
 use crate::{VERSION, libs::package::Package};
 use std::{
     ffi::OsStr,
-    fs::{OpenOptions, read_to_string, remove_dir_all},
-    io::{Error, ErrorKind, Write},
+    fs::{read_to_string, remove_dir_all},
+    io::{Error, ErrorKind},
     path::{Path, PathBuf},
 };
 
@@ -315,7 +315,6 @@ pub struct Meta {
 
 impl Meta {
     /// Create a new metadata instance
-    #[allow(unused)]
     pub const fn new() -> Self {
         Self {
             contents: String::new(),
@@ -418,37 +417,6 @@ impl Meta {
         format!("{key} = {value}")
     }
 
-    /// Write a setting to a file, usually a metadata file or build config
-    ///
-    /// ```
-    /// let file = "./path/to/file";
-    ///
-    /// // Setting: `ARCH = x86_64`
-    /// let key = Categories::ARCH;
-    /// let value = "x86_64";
-    ///
-    /// let append = true;
-    ///
-    /// Meta::write_config(file, key, value, append)?;
-    ///
-    /// // `ARCH = x86_64` should be written to `./path/to/file`
-    /// ```
-    #[allow(unused)]
-    pub fn write_config(
-        config_path: &str,
-        key: &str,
-        value: &str,
-        append: bool,
-    ) -> Result<(), Error> {
-        let setting = Self::get_setting_from_key_and_value(key, value);
-
-        let mut config = OpenOptions::new().append(append).open(config_path)?;
-
-        config.write_all(setting.as_bytes())?;
-
-        Ok(())
-    }
-
     /// Create the contents of the spf package metadata.
     ///
     /// Inputs:
@@ -531,20 +499,6 @@ impl PackagedPaths {
     /// The header that ends the section in a package builder files
     /// that defines the paths.
     pub const END_HEADER: &str = ":::PATH DEFINE END:::";
-
-    /// New instance of [`PackagedPaths`]
-    ///
-    /// ```
-    /// let paths = PackagedPaths::new();
-    /// ```
-    #[allow(unused)]
-    pub const fn new() -> Self {
-        Self {
-            source: PathBuf::new(),
-            dest: PathBuf::new(),
-            packaged_paths: String::new(),
-        }
-    }
 
     /// Take separate source and destination paths and convert them to
     /// [`PackagedPaths`].
