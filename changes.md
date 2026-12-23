@@ -20,9 +20,11 @@ Waiting for new features? Check out the status of them in these related pages:
 Finally! This update has been the biggest for spf so far! This update brings
 loads of new features, code rewrites, and many more!
 
-### Changes
+### Changed
 
 - Console output for creating packages has been modified slightly
+- When inspecting a package, scripts will either be shows as `Yes` or `No`
+  depending on if they have that type of script
 
 ### Developers
 
