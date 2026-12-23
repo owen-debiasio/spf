@@ -8,7 +8,7 @@ Waiting for new features? Check out the status of them in these related pages:
 - [TODO list](todo.md)
 
 > [!IMPORTANT]  
-> Last updated: `December 23 2026 @ 08:48 AM EST`
+> Last updated: `December 23 2026 @ 02:13 PM EST`
 
 ---
 
@@ -46,6 +46,13 @@ These are changes that mainly affect people developing or building spf.
 
 - Instead of using individual strings to represent paths, structs such as `Path`
   and `PathBuf` will be used instead.
+
+#### Removed and Retired
+
+- The following were unused:
+  - `Args.all`
+  - `Meta::write_config()`
+  - `PackagedPaths::new()`
 
 ## v0.9.0
 
