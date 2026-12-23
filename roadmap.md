@@ -1,7 +1,7 @@
 # spf Roadmap
 
 > [!IMPORTANT]  
-> Last updated: `December 22, 2026 @ 07:25 PM EST`
+> Last updated: `December 23, 2026 @ 07:58 AM EST`
 
 Here's an idea list that I've thrown together of things I want to add/change
 over time. These are only IDEAS and are not guaranteed to be implemented.
@@ -18,10 +18,10 @@ delayed, removed, or added to the list.
 
 <!-- markdownlint-disable MD013 -->
 
-| Feature                                        | Priority  | Due Date (version) |
-| ---------------------------------------------- | --------- | ------------------ |
-| Restructure and clean up codebase              | Low       | v1.0.0             |
-| Add a `.toml` configuration system for spf cli | Undecided | v1.0.0             |
+| Feature                                        | Priority | Due Date (version) |
+| ---------------------------------------------- | -------- | ------------------ |
+| Restructure and clean up codebase              | Low      | v1.0.0             |
+| Add a `.toml` configuration system for spf cli | High     | v1.0.0             |
 
 <!-- markdownlint-enable MD013 -->
 
