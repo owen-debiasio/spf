@@ -18,7 +18,107 @@ use tar::{Archive, Builder};
 
 use crate::libs::metadata::{Meta, PackagedPaths, Scripts};
 
-/// Implementation of an spf package
+/// Implementation of an spf package.
+///
+/// With this, you can easily build your own packages.
+///
+/// ### Initialization
+///
+/// Here, we can create the package with the name of `test`. the
+/// code below initializes the package, but only defines the name.
+///
+/// ```
+/// let mut package = Package::new("test");
+/// ```
+///
+/// ### Metadata
+///
+/// Metadata is also required to determine versions, and also
+/// to just identify the package:
+///
+/// ```
+/// // Let's say that the package config file is located in
+/// // `./example-config`:
+/// let package_config = "./example-config"
+///
+/// // The metadata is loaded here, provided that the config
+/// // is formatted properly.
+/// let meta = Meta::from(package_config)?;
+///
+/// // Here is where you actually set the metadata.
+/// package.set_metadata(&package_config)
+/// ```
+///
+/// ### Adding Paths
+///
+/// You can also choose which paths are copied and installed.
+///
+/// ```
+/// // This is the file that is copied
+/// let source = "./source/file";
+///
+/// // This is the location where the source file is copied
+/// // and installed to.
+/// let dest = "/dest/location";
+///
+/// // The paths are then stored within the package instance's
+/// // memory
+/// package.add_path(source, dest);
+/// ```
+///
+/// ### Define Output Location (OPTIONAL)
+///
+/// Although *not* required, it's not a bad idea to specify where
+/// you want your package to be built.
+///
+/// NOTE: By default, the package is built to `./<package-name>.spf`,
+/// given you don't provide an output location. In this case, the
+/// default output location would be `./test.spf`.
+///
+/// ```
+/// // Let's make the builder build the package to `./test-output.spf`,
+/// // rather than `./test.spf`
+/// let output = "./test-output.spf";
+///
+/// package.set_output_location(output);
+/// ```
+///
+/// ### Building
+///
+/// Once all the information needed is provided, you are free to build
+/// the package.
+///
+/// ```
+/// package.build().unwrap();
+/// ```
+///
+/// ### Verifying
+///
+/// If all goes well, the package should be located in your specified
+/// output location.
+///
+/// To verify package metadata, you can run `spf inspect` on the package.
+///
+/// Note: In this case, the package would be located in `./test-output.spf`.
+///
+/// ```bash
+/// spf inspect test-output.spf
+/// ```
+///
+/// To verify the packaged filesystem, you can either install it using
+/// `spf install`...
+///
+/// ```bash
+/// spf install test-output.spf
+/// ```
+///
+/// ...or extract it using `spf extract`.
+///
+/// ```bash
+/// spf extract test-output.spf
+/// ```
+///
+/// Congrats! you have built your first package.
 #[derive(Clone, Debug)]
 pub struct Package {
     /// Name of the package
@@ -87,9 +187,6 @@ impl Package {
 
     /// Extracts an spf package to a location.
     ///
-    /// Since the package is a `tar` file, use [`extract_archive`] with
-    /// [`ArchiveType::Tar`].
-    ///
     /// ```
     /// let package_path = String::from("test/spf.spf");
     /// let package = Package::from(package_path)?;
@@ -148,9 +245,6 @@ impl Package {
 // This implementation is for building a package.
 impl Package {
     /// Sets the package metadata.
-    ///
-    /// Using the [`Categories`] struct, this defines what metadata the
-    /// package will contain.
     ///
     /// ```
     /// let name_of_package = "test";

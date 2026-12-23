@@ -21,11 +21,29 @@ pub static PACKAGE_INSTALL_PATH: &str = "/usr/share/spf/packages/";
 ///
 /// The data type will be [`String`] rather than [`Path`] or
 /// something because of this.
+///
+/// They all have their own roles:
+///
+/// - `pre_install` is ran during the installation, **BEFORE**
+///   files are copied
+/// - `post_install` is ran after the installation, **AFTER**
+///   files have been copied
+/// - `pre_uninstall` is ran during package removal, **BEFORE**
+///   files are removed
+/// - `pre_uninstall` is ran after package removal, **AFTER**
+///   files are removed
 #[derive(Clone, Debug, PartialEq)]
 pub struct Scripts {
+    /// Ran during the installation, **BEFORE** files are copied
     pub pre_install: String,
+
+    /// Ran after the installation, **AFTER** files are copied
     pub post_install: String,
+
+    /// Ran during package removal, **BEFORE** files are removed
     pub pre_uninstall: String,
+
+    /// Ran after package removal, **AFTER** files are removed
     pub post_uninstall: String,
 }
 
@@ -175,10 +193,10 @@ impl Scripts {
     ///     }
     /// }
     /// ````
-    pub fn from_file(path: &str) -> String {
+    pub fn from_file(path: impl AsRef<Path>) -> String {
         Self::TYPES
             .iter()
-            .find(|&script_type| path.ends_with(script_type))
+            .find(|&script_type| path.as_ref().ends_with(script_type))
             .map_or_default(|script| script.to_string())
     }
 
@@ -229,12 +247,26 @@ pub struct Categories {
 }
 
 impl Categories {
+    /// Name of the package as the written key
     pub const PROJECT_NAME: &str = "PROJECT_NAME";
+
+    /// Version of the package as the written key
     pub const VERSION: &str = "VERSION";
+
+    /// Description of the package as the written key
     pub const DESCRIPTION: &str = "DESCRIPTION";
+
+    /// Source, source code, repository, or homepage of the
+    /// package as the written key
     pub const REPOSITORY: &str = "REPOSITORY";
+
+    /// Package license(s) as the written key
     pub const LICENSE: &str = "LICENSE";
+
+    /// Package author(s) as the written key
     pub const AUTHORS: &str = "AUTHORS";
+
+    /// Package architecture as the written key
     pub const ARCH: &str = "ARCH";
 
     /// Create new instance of categories.
@@ -251,21 +283,21 @@ impl Categories {
         }
     }
 
-    /// Get the metadata categories from an existing [`META`] instance using
-    /// [`load_value`].
+    /// Get the metadata categories from an existing [`Meta`] instance using
+    /// [`Meta::load_value`].
     ///
-    /// This comes in handy when the [`META`] instance already has the contents
+    /// This comes in handy when the [`Meta`] instance already has the contents
     /// covered, but not the categories itself.
     ///
     /// ```
     /// let meta_file_contents = read_to_string("META")?;
     ///
-    /// let mut meta = Self {
+    /// let mut meta = Meta {
     ///     contents: meta_file_contents,
     ///     categories: Categories::new(),
     /// };
     ///
-    /// let categories = Categories::from(&meta));
+    /// let categories = Categories::from(&meta);
     ///
     /// meta.categories = categories;
     /// ```
@@ -447,7 +479,7 @@ impl Meta {
     /// Only collects entries between `:::PATH DEFINE START:::` and `:::PATH DEFINE END:::`.
     ///
     /// ```
-    /// let package_config_path: "spf_config";
+    /// let package_config_path = "spf_config";
     /// let package = Meta::from("sample.spf")?;
     ///
     /// let paths = package.get_paths();
@@ -474,10 +506,51 @@ impl Meta {
     }
 }
 
-/// Construct paths used in metadata
+/// Construct paths used in metadata.
+///
+/// These paths can be written as:
+///
+/// `./source/file:/dest/location`
+///
+/// - `./source/file` is the source of the file
+/// - `/dest/location` is the destination of the file
+/// - `:` separates the two, and is used for parsing
+///
+/// You can load this string into [`PackagedPaths`] using
+/// [`PackagedPaths::from_formatted`]:
+///
+/// ```
+/// let source = PathBuf::from("./source/file");
+/// let dest = PathBuf::from("/dest/location");
+///
+/// let packaged_paths = "./source/file:/dest/location".to_string();
+///
+/// let manual: PackagedPaths = {
+///     source,
+///     dest,
+///     packaged_paths,
+/// };
+///
+/// // The string is parsed and converted into the respective paths.
+/// // BTW, `packaged_paths` (in this example `manual.packaged_paths`)
+/// // is preserved.
+/// let parsed = PackagedPaths::from_formatted(manual.packaged_paths);
+///
+/// // They should both match, as they were constructed with similar
+/// // variables.
+/// assert_eq!(manual, parsed);
+///
+/// // All of these should match for the same reason.
+/// assert_eq!(manual.source, parsed.source, source);
+/// assert_eq!(manual.dest, parsed.dest, dest);
+/// assert_eq!(manual.packaged_paths, parsed.packaged_paths, packaged_paths);
+/// ```
 #[derive(Clone, Debug)]
 pub struct PackagedPaths {
+    /// Source of the selected file
     pub source: PathBuf,
+
+    /// Destination of the source file
     pub dest: PathBuf,
 
     /// How paths are stored in a package config.

@@ -20,7 +20,7 @@ enum InputType {
     /// Identified using the installed package name
     Installed,
 
-    /// Could be /usr/share/spf/package/<package>, a package build
+    /// Could be /usr/share/spf/packages/package, a package build
     /// file, or a metadata file. This is the default.
     MetadataConfig,
 }

@@ -169,7 +169,7 @@ pub enum Flags {
 
 impl Flags {
     /// Checks if a particular flag is passed, using the available provided in
-    /// enum [`cli::args::Flags`]
+    /// enum [`Flags`]
     ///
     /// ```
     /// // Passed flags: `--yes`, `--debug`
