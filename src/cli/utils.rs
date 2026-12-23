@@ -5,10 +5,8 @@
 //! SPDX-License-Identifier: GPL-3.0-or-later
 
 use std::{
-    io::{
-        Error,
-        ErrorKind::{InvalidData, InvalidInput},
-    },
+    error::Error as stdError,
+    io::Error,
     path::{Path, PathBuf},
     process::{Command, Stdio},
 };
@@ -109,28 +107,12 @@ impl Package {
     ///
     /// // Output: ["spf", "package1", "thing"]
     /// ```
-    pub fn get_installed_names() -> Result<Vec<String>, Error> {
+    pub fn get_installed_names() -> Result<Vec<String>, Box<dyn stdError>> {
         let mut names = Vec::new();
 
-        for meta_path in glob(&format!("{PACKAGE_INSTALL_PATH}/*"))
-            .map_err(|err| Error::new(InvalidInput, err))?
-        {
-            match &meta_path {
-                Ok(path) => {
-                    let package_meta = path.as_os_str().to_string_lossy();
-
-                    let package_name = Meta::from(&*package_meta)?.categories.name;
-                    names.push(package_name);
-                }
-                Err(err) => {
-                    return Err(Error::new(
-                        InvalidData,
-                        format!(
-                            "Failed to search installed package names using path {meta_path:?}: {err}"
-                        ),
-                    ));
-                }
-            }
+        for meta_path in glob(&format!("{PACKAGE_INSTALL_PATH}/*"))? {
+            let package_name = Meta::from(meta_path?)?.categories.name;
+            names.push(package_name);
         }
 
         Ok(names)

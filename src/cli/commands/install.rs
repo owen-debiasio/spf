@@ -12,7 +12,7 @@ use std::{
     fs::{OpenOptions, copy, create_dir_all, read_to_string, remove_dir_all, remove_file},
     io::{
         Error,
-        ErrorKind::{NotFound, PermissionDenied, Unsupported},
+        ErrorKind::{InvalidFilename, NotFound, PermissionDenied, Unsupported},
         Write, stdin,
     },
     path::{Path, PathBuf},
@@ -55,7 +55,8 @@ impl Installer {
         );
 
         if extracted_path.is_empty() {
-            println!("placeholder error")
+            println!("Failed to determine path to extract to!");
+            return Err(Error::from(InvalidFilename));
         }
 
         if extracted_path.exists() {
@@ -168,7 +169,7 @@ impl Installer {
         }
 
         println!("        Copying package metadata...");
-        let installed_package_meta = format!("{PACKAGE_INSTALL_PATH}{}", self.package.name);
+        let installed_package_meta = Path::new(PACKAGE_INSTALL_PATH).join(&self.package.name);
 
         copy(&self.extracted_meta, &installed_package_meta)?;
         remove_file(&self.extracted_meta)?;

@@ -337,9 +337,9 @@ impl Package {
     /// let location = package.extract_to_tmp_and_return_location()?;
     ///
     /// // On Linux:
-    /// assert_eq!(location, "/tmp/package".to_string());
+    /// assert_eq!(location, PathBuf::from("/tmp/package"));
     /// ```
-    pub fn extract_to_tmp_and_return_location(&self) -> Result<String, Error> {
+    pub fn extract_to_tmp_and_return_location(&self) -> Result<PathBuf, Error> {
         let tmp = temp_dir();
 
         let location = tmp.join(self.package_path.file_stem().unwrap_or_default());
@@ -350,6 +350,6 @@ impl Package {
 
         self.extract(tmp)?;
 
-        Ok(location.to_string_lossy().into_owned())
+        Ok(location)
     }
 }

@@ -3,11 +3,11 @@
 //! Copyright (C) 2026 Owen Debiasio <owen.debiasio@gmail.com>
 //! SPDX-License-Identifier: GPL-3.0-or-later
 
-use std::io::Error;
+use std::error::Error as stdError;
 
 use crate::{cli::args::IN_DEBUG_MODE, libs::package::Package};
 
-pub fn list_packages(optional_string: &str) -> Result<(), Error> {
+pub fn list_packages(optional_string: &str) -> Result<(), Box<dyn stdError>> {
     let packages = Package::get_installed_names()?;
 
     if *IN_DEBUG_MODE {

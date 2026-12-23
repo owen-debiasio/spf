@@ -96,7 +96,7 @@ impl Scripts {
 
             &package.extract_to_tmp_and_return_location()?
         } else {
-            &package.package_path.to_string_lossy().into_owned()
+            &package.package_path
         };
 
         let mut retrieved_fs = Package::from_path(package_path)
@@ -360,7 +360,7 @@ impl Meta {
 
         let extract_path = package.extract_to_tmp_and_return_location()?;
 
-        let mut meta_result = Meta::from(format!("{extract_path}/META"))?;
+        let mut meta_result = Meta::from(extract_path.join("META"))?;
         meta_result.categories.scripts = Scripts::from_package(&package)?;
 
         let _ = remove_dir_all(&extract_path);

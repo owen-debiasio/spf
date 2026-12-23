@@ -2,6 +2,7 @@
 //! SPDX-License-Identifier: GPL-3.0-or-later
 
 use std::{
+    error::Error as stdError,
     io::{Error, ErrorKind::InvalidInput},
     process::exit,
 };
@@ -71,7 +72,7 @@ fn main() {
 ///
 /// parse_spf_cli(collected_args)?;
 /// ```
-fn parse_spf_cli(collected_args: Args) -> Result<(), Error> {
+fn parse_spf_cli(collected_args: Args) -> Result<(), Box<dyn stdError>> {
     match collected_args.root.as_str() {
         "create" => create(collected_args.second, collected_args.third)?,
 
@@ -99,7 +100,7 @@ fn parse_spf_cli(collected_args: Args) -> Result<(), Error> {
             } else {
                 available_commands();
 
-                return Err(Error::new(InvalidInput, "Invalid arg/command input"));
+                return Err(Error::new(InvalidInput, "Invalid arg/command input").into());
             }
         }
     }
