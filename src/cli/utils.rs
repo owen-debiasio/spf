@@ -93,7 +93,7 @@ impl Package {
     /// assert!(package.is_already_installed())
     /// ```
     pub fn is_already_installed(&self) -> bool {
-        Path::new(&self.get_install_location()).exists()
+        self.get_install_location().exists()
     }
 
     /// Get a list of the names of installed packages.
