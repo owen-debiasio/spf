@@ -148,7 +148,7 @@ impl Package {
     /// By default, the output path will be `<name>.spf`
     ///
     /// ```
-    /// let name_of_package = String::from("test");
+    /// let name_of_package = "test";
     ///
     /// let package = Package::new(name_of_package);
     ///
@@ -171,10 +171,15 @@ impl Package {
     /// Loads an spf package and stores the path only.
     ///
     /// ```
-    /// let package_path = String::from("test/spf.spf");
+    /// let package_path = "test/spf.spf";
     /// let package = Package::from_path(package_path)?;
     ///
-    /// assert_eq!(package_path, package.package_path)
+    /// assert_eq!(
+    ///     package_path.to_string(),
+    ///     package.package_path
+    ///         .to_string_lossy()
+    ///         .to_string(),
+    /// )
     /// ```
     pub fn from_path(package_path: impl AsRef<Path>) -> Self {
         Self {
@@ -207,15 +212,17 @@ impl Package {
     /// If the package path isn't one that's extracted, **it will fail**.
     ///
     /// ```
-    /// let package_path = String::from("test/spf.spf");
-    /// let package = Package::from(package_path)?;
+    /// let package_path = "test/spf.spf";
+    /// let mut package = Package::from(package_path)?;
     ///
     /// package.extract(".")?;
     ///
-    /// package.as_extracted().get_packaged_fs()?;
+    /// let extracted_pacakge = package.file_stem().unwrap_or_default();
+    ///
+    /// package.get_packaged_fs().unwrap()
     /// ```
     pub fn get_packaged_fs(&self) -> Result<Vec<PathBuf>, Box<dyn stdError>> {
-        let paths: Vec<PathBuf> = glob(&format!("{}/**/*", self.package_path.to_string_lossy()))?
+        let paths = glob(&format!("{}/**/*", self.package_path.to_string_lossy()))?
             .collect::<Result<_, _>>()?;
 
         Ok(paths)
@@ -298,9 +305,9 @@ impl Package {
     /// let name_of_package = "test";
     /// let package = Package::new(name_of_package);
     ///
-    /// package.add_metadata(Categories::new());
+    /// package.add_metadata(Meta::new());
     /// package.set_output_location("./test_output.spf");
-    /// package.add_path("./target/debug/spf");
+    /// package.add_path("./target/debug/spf", "/usr/bin/spf");
     ///
     /// package.build()?
     /// ```
