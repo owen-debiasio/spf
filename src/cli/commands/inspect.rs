@@ -9,7 +9,10 @@ use std::io::{Error, ErrorKind::InvalidInput};
 
 use crate::{
     cli::args::IN_DEBUG_MODE,
-    libs::{metadata::Meta, package::Package},
+    libs::{
+        metadata::{Categories, Meta},
+        package::Package,
+    },
 };
 
 #[derive(Debug)]
@@ -63,7 +66,7 @@ impl Inspector {
 
         // If nothing was assigned at all, it's a near-guarenteed chance it's
         // an invalid input
-        if self.metadata == Meta::new() {
+        if self.metadata.categories == Categories::new() {
             return Err(Error::new(
                 InvalidInput,
                 "This doesn't look like a metadata/package config file, spf package, or installed package.",
