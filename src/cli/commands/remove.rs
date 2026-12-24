@@ -42,6 +42,7 @@ impl Remover {
         remover
     }
 
+    /// Used to remove duplicate package entries (if provided)
     fn sanitize(&mut self) {
         let package_set: HashSet<_> = self.provided_packages.drain(..).collect();
 
@@ -51,18 +52,13 @@ impl Remover {
     }
 
     fn determine_installed(&mut self) {
-        let (mut not_installed_packages, mut installed_packages) = (Vec::new(), Vec::new());
-
-        for package in self.provided_packages.clone() {
-            if !Package::new(&package).is_already_installed() {
-                not_installed_packages.push(package);
+        for package in &self.provided_packages {
+            if !Package::new(package).is_already_installed() {
+                self.not_installed.push(package.to_string());
             } else {
-                installed_packages.push(package);
+                self.installed.push(package.to_string());
             }
         }
-
-        self.not_installed = not_installed_packages;
-        self.installed = installed_packages;
     }
 
     fn verify(&self) -> Result<(), Error> {
