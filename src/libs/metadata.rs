@@ -67,7 +67,7 @@ impl Scripts {
     /// Excerpt from `Scripts::file_is_script()`:
     ///
     /// ```
-    /// for script_type in Self::TYPES {
+    /// for script_type in Scripts::TYPES {
     ///    if path.ends_with(script_type) {
     ///        return script_type.to_string();
     ///    }
@@ -121,9 +121,9 @@ impl Scripts {
             .get_packaged_fs()
             .unwrap_or_default();
 
-        retrieved_fs.retain(|path| Scripts::file_is_script(path));
+        retrieved_fs.retain(|path| Self::file_is_script(path));
 
-        if Path::new(package_path).exists() && enable_deletion {
+        if package_path.exists() && enable_deletion {
             remove_dir_all(package_path)?;
         }
 
@@ -443,7 +443,7 @@ impl Meta {
     /// // Setting: `ARCH = x86_64`
     /// let setting = Meta::get_setting_from_key_and_value(key, value);
     ///
-    /// assert_eq!("ARCH = x86_64".to_string(), setting)
+    /// assert_eq!("ARCH = x86_64"), &setting)
     /// ```
     pub fn get_setting_from_key_and_value(key: &str, value: &str) -> String {
         format!("{key} = {value}")
@@ -499,7 +499,7 @@ impl Meta {
                 break;
             }
 
-            paths.push(PackagedPaths::from_formatted(entry.to_string()));
+            paths.push(PackagedPaths::from_formatted(entry));
         }
 
         paths
@@ -609,7 +609,7 @@ impl PackagedPaths {
     ///
     /// assert_eq!(config, paths.packaged_path);
     /// ```
-    pub fn from_formatted(packaged_paths: String) -> Self {
+    pub fn from_formatted(packaged_paths: &str) -> Self {
         fn make_pathbuf(thing: Option<&str>) -> PathBuf {
             PathBuf::from(thing.unwrap_or_default())
         }
@@ -621,7 +621,7 @@ impl PackagedPaths {
         Self {
             source: make_pathbuf(source),
             dest: make_pathbuf(dest),
-            packaged_paths,
+            packaged_paths: packaged_paths.to_string(),
         }
     }
 
@@ -678,7 +678,7 @@ impl PackagedPaths {
                 ErrorKind::InvalidFilename,
                 "No destination path provided",
             ));
-        } else if !self.dest.starts_with("/") {
+        } else if !self.dest.has_root() {
             return Err(Error::new(
                 ErrorKind::InvalidFilename,
                 format!(

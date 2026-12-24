@@ -156,7 +156,8 @@ impl Package {
     /// // will be `test.spf`
     /// ```
     pub fn new(name: &str) -> Self {
-        // This sets the
+        // This sets the default output, which ends up being kept
+        // if there no output location is specified (only when building).
         let mut package_path = PathBuf::from(name);
         package_path.set_extension("spf");
 
@@ -193,11 +194,11 @@ impl Package {
     /// Extracts an spf package to a location.
     ///
     /// ```
-    /// let package_path = String::from("test/spf.spf");
-    /// let package = Package::from(package_path)?;
+    /// let package_path = "test/spf.spf";
+    /// let package = Package::from_path(package_path);
     ///
     /// let destination = "./output";
-    /// package.extract(destination)?;
+    /// package.extract(destination).unwrap();
     /// ```
     pub fn extract(&self, destination: impl AsRef<Path>) -> Result<(), Error> {
         let archive = File::open(&self.package_path)?;
@@ -213,9 +214,9 @@ impl Package {
     ///
     /// ```
     /// let package_path = "test/spf.spf";
-    /// let mut package = Package::from(package_path)?;
+    /// let mut package = Package::from_path(package_path);
     ///
-    /// package.extract(".")?;
+    /// package.extract(".").unwrap();
     ///
     /// let extracted_pacakge = package.file_stem().unwrap_or_default();
     ///
@@ -255,9 +256,14 @@ impl Package {
     ///
     /// ```
     /// let name_of_package = "test";
-    /// let package = Package::new(name_of_package);
+    /// let mut package = Package::new(name_of_package);
     ///
-    /// package.set_metadata(Meta::new());
+    /// // I recommend loading metadata from a package config
+    /// // rather than manually filling the struct out yourself
+    /// let package_config = "./packagecfg";
+    /// let metadata = Meta::from(package_config);
+    ///
+    /// package.set_metadata(&metadata);
     /// ```
     pub fn set_metadata(&mut self, metadata: &Meta) {
         self.metadata = metadata.to_owned();
@@ -267,9 +273,9 @@ impl Package {
     ///
     /// ```
     /// let name_of_package = "test";
-    /// let package = Package::new(name_of_package);
+    /// let mut package = Package::new(name_of_package);
     ///
-    /// let output = String::from("./test_output.spf");
+    /// let output = "./test_output.spf";
     /// package.set_output_location(output);
     /// ```
     pub fn set_output_location(&mut self, package_path: impl AsRef<Path>) {
@@ -283,10 +289,10 @@ impl Package {
     /// ```
     /// let name_of_package = "test";
     ///
-    /// let package = Package::new(name_of_package);
+    /// let mut package = Package::new(name_of_package);
     ///
-    /// let dest = "/dest/file/location";
     /// let source = "./source/file";
+    /// let dest = "/dest/file/location";
     ///
     /// package.add_path(source, dest);
     /// ```
@@ -302,19 +308,24 @@ impl Package {
     /// Builds and assembles the package.
     ///
     /// ```
+    /// // Initialize the package
     /// let name_of_package = "test";
-    /// let package = Package::new(name_of_package);
+    /// let mut package = Package::new(name_of_package);
     ///
-    /// package.add_metadata(Meta::new());
+    /// // Define its metadata
+    /// // (Here, metadata is loaded from a package config)
+    /// let metadata = Meta::from("./packagecfg");
+    /// package.add_metadata(&metadata);
+    ///
+    /// // Define paths if needed
     /// package.set_output_location("./test_output.spf");
     /// package.add_path("./target/debug/spf", "/usr/bin/spf");
     ///
-    /// package.build()?
+    /// // Build it
+    /// package.build().unwrap()
     /// ```
     pub fn build(self) -> Result<(), Error> {
-        let package_file = PathBuf::from(&self.package_path);
-
-        let extracted_path = package_file.file_stem().unwrap_or_default();
+        let extracted_path = self.package_path.file_stem().unwrap_or_default();
         let extracted_pathbuf = PathBuf::from(extracted_path);
 
         if extracted_pathbuf.exists() {
@@ -345,7 +356,7 @@ impl Package {
         }
 
         for path in self.paths {
-            let package_path = PackagedPaths::from_formatted(path.to_string_lossy().to_string());
+            let package_path = PackagedPaths::from_formatted(&path.to_string_lossy());
             package_path.verify()?;
 
             let relative: PathBuf = package_path.dest.components().skip(1).collect();
