@@ -8,7 +8,7 @@ Waiting for new features? Check out the status of them in these related pages:
 - [TODO list](todo.md)
 
 > [!IMPORTANT]  
-> Last updated: `December 23 2026 @ 07:56 PM EST`
+> Last updated: `December 24 2026 @ 09:22 AM EST`
 
 ---
 
@@ -50,6 +50,8 @@ These are changes that mainly affect people developing or building spf.
 
 - Instead of using individual strings to represent paths, structs such as `Path`
   and `PathBuf` will be used instead.
+- Static `VERSION` has been moved to `cli::utils`
+- Static `VERSION` now gets the version from `Cargo.toml`
 
 #### Removed and Retired
 
