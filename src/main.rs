@@ -17,21 +17,14 @@ use crate::cli::{
         list::list_packages,
         remove::remove_packages,
     },
+    utils::VERSION,
 };
 
 mod cli;
 mod libs;
 
-/// Retrieve spf version as a minimal string
-///
-/// ```
-/// let spf_version = VERSION;
-/// println!("{spf_version}")
-/// ```
-pub static VERSION: &str = "v1.0.0";
-
 fn main() {
-    println!("spf-{VERSION}\n");
+    println!("spf-v{VERSION}\n");
 
     let collected_args = Args::from_passed();
 

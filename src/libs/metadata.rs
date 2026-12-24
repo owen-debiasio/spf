@@ -4,7 +4,7 @@
 //! Copyright (C) 2026 Owen Debiasio <owen.debiasio@gmail.com>
 //! SPDX-License-Identifier: GPL-3.0-or-later
 
-use crate::{VERSION, libs::package::Package};
+use crate::libs::package::Package;
 use std::{
     ffi::OsStr,
     fs::{read_to_string, remove_dir_all},
@@ -192,7 +192,7 @@ impl Scripts {
     ///         )?
     ///     }
     /// }
-    /// ````
+    /// ```
     pub fn from_file(path: impl AsRef<Path>) -> String {
         Self::TYPES
             .iter()
@@ -463,7 +463,7 @@ impl Meta {
     /// ```
     pub fn construct_contents(metadata: &Categories) -> Vec<String> {
         vec![
-            format!("### PACKAGED WITH SPF {VERSION} ###\n"),
+            "### PACKAGED WITH SPF ###\n".to_string(),
             format!("{} = {}", Categories::PROJECT_NAME, metadata.name),
             format!("{} = {}", Categories::VERSION, metadata.version),
             format!("{} = {}", Categories::DESCRIPTION, metadata.description),
@@ -666,7 +666,7 @@ impl PackagedPaths {
                 ErrorKind::InvalidFilename,
                 "No source path provided",
             ));
-        } else if !Path::new(&self.source).exists() {
+        } else if !self.source.exists() {
             return Err(Error::new(
                 ErrorKind::NotFound,
                 format!("Source path not found: {}", self.source.display()),

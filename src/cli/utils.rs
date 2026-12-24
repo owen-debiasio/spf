@@ -1,5 +1,6 @@
 //! Extended spf library. This contains things that shouldn't be in the
-//! standard one.
+//! standard one. This includes things specific to the spf cli or things
+//! that involve
 //!
 //! Copyright (C) 2026 Owen Debiasio <owen.debiasio@gmail.com>
 //! SPDX-License-Identifier: GPL-3.0-or-later
@@ -21,6 +22,16 @@ use crate::{
     },
 };
 
+/// Retrieve spf version as a minimal string
+///
+/// Example: `v0.1.0`, `v1.0.0`, etc.
+///
+/// ```
+/// let spf_version = VERSION;
+/// println!("{spf_version}")
+/// ```
+pub static VERSION: &str = env!("CARGO_PKG_VERSION");
+
 /// A list of supported architectures.
 ///
 /// Entry `universal` means to work on any system.
@@ -37,7 +48,10 @@ impl Package {
     ///
     /// let install_location = package.get_install_location();
     ///
-    /// assert_eq!(format!("{PACKAGE_INSTALL_PATH}/{package_name}"), install_location);
+    /// assert_eq!(
+    ///     format!("{PACKAGE_INSTALL_PATH}/{package_name}"),
+    ///     String::from(install_location.to_string_lossy())
+    /// );
     /// ```
     pub fn get_install_location(&self) -> PathBuf {
         PathBuf::from(PACKAGE_INSTALL_PATH).join(&self.name)
