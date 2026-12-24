@@ -8,7 +8,7 @@ Waiting for new features? Check out the status of them in these related pages:
 - [TODO list](todo.md)
 
 > [!IMPORTANT]  
-> Last updated: `December 23 2026 @ 02:13 PM EST`
+> Last updated: `December 23 2026 @ 07:56 PM EST`
 
 ---
 
@@ -33,6 +33,10 @@ loads of new features, code rewrites, and many more!
 - When inspecting a package, scripts will either be shows as `Yes` or `No`
   depending on if they have that type of script
 - You can now configure which shell is used when running package scripts
+
+### Fixed
+
+- Command `inspect` doesn't properly detect non-spf related things
 
 ### Developers
 
