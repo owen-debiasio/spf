@@ -10,7 +10,10 @@ use std::{
     env::temp_dir,
     error::Error as stdError,
     fs::{File, copy, create_dir, create_dir_all, remove_dir_all, write},
-    io::Error,
+    io::{
+        Error,
+        ErrorKind::{AlreadyExists, NotFound},
+    },
     path::{Path, PathBuf},
 };
 
@@ -363,7 +366,10 @@ impl Package {
             let dest = extracted_pathbuf.join(relative);
 
             if let Some(parent_dir) = dest.parent() {
-                create_dir_all(parent_dir)?;
+                create_dir_all(parent_dir).or_else(|err| match err.kind() {
+                    AlreadyExists => Ok(()),
+                    _ => Err(err),
+                })?
             }
 
             copy(&package_path.source, &dest)?;
@@ -378,7 +384,10 @@ impl Package {
 
         archive.finish()?;
 
-        remove_dir_all(extracted_pathbuf)?;
+        remove_dir_all(extracted_pathbuf).or_else(|error| match error.kind() {
+            NotFound => Ok(()),
+            _ => Err(error),
+        })?;
 
         Ok(())
     }
@@ -401,9 +410,10 @@ impl Package {
 
         let location = tmp.join(self.package_path.file_stem().unwrap_or_default());
 
-        if location.exists() {
-            remove_dir_all(&location)?;
-        }
+        remove_dir_all(&location).or_else(|error| match error.kind() {
+            NotFound => Ok(()),
+            _ => Err(error),
+        })?;
 
         self.extract(tmp)?;
 
