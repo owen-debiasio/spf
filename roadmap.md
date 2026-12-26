@@ -1,7 +1,7 @@
 # spf Roadmap
 
 > [!IMPORTANT]  
-> Last updated: `December 23, 2026 @ 08:46 AM EST`
+> Last updated: `December 26, 2026 @ 12:42 AM EST`
 
 Here's an idea list that I've thrown together of things I want to add/change
 over time. These are only IDEAS and are not guaranteed to be implemented.
@@ -18,10 +18,11 @@ delayed, removed, or added to the list.
 
 <!-- markdownlint-disable MD013 -->
 
-| Feature                                        | Priority | Due Date (version) |
-| ---------------------------------------------- | -------- | ------------------ |
-| Restructure and clean up codebase              | Low      | v1.0.0             |
-| Add a `.toml` configuration system for spf cli | High     | v1.0.0             |
+| Feature                                                                                     | Priority  | Due Date (version) |
+| ------------------------------------------------------------------------------------------- | --------- | ------------------ |
+| Restructure and clean up codebase                                                           | Low       | v1.0.0             |
+| Add a `.toml` configuration system for spf cli                                              | High      | v1.0.0             |
+| Implement custom spf errors (via something like `error.rs`) for libraries, `anyhow` for CLI | Undecided | v1.0.0             |
 
 <!-- markdownlint-enable MD013 -->
 
@@ -38,7 +39,6 @@ dropped out of the list at any point.
 
 | Feature                                                                                       | Priority  | Due Date (version) |
 | --------------------------------------------------------------------------------------------- | --------- | ------------------ |
-| Implement custom spf errors (via something like `error.rs`) for libraries, `anyhow` for CLI   | Undecided | v1.0.0             |
 | Unit Tests (via `cargo test`)                                                                 | Undecided | v1.0.0             |
 | Ability to install packages through a remote repository using a remote package installer tool | Undecided | v1.0.0             |
 | Pull Request/Issue templates for Github repository                                            | Undecided | v1.0.0             |
