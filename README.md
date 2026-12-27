@@ -34,7 +34,8 @@ To see installation instructions, see [the installation docs](./INSTALL.md)
   [@mitsuhiko](https://github.com/djc)
 - [tar-rs](https://github.com/composefs/tar-rs) by
   [@composefs](https://github.com/composefs)
-- [semver](https://github.com/dtolnay/semver) by
+- [semver](https://github.com/dtolnay/semver) and
+  [anyhow](https://github.com/dtolnay/anyhow) by
   [@dtolnay](https://github.com/dtolnay)
 - [xz2-rs](https://github.com/alexcrichton/xz2-rs) by
   [@alexcrichton](https://github.com/alexcrichton)
