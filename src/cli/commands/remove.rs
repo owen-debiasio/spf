@@ -9,7 +9,7 @@ use std::{
     fs::{remove_dir_all, remove_file},
     io::{
         Error,
-        ErrorKind::{InvalidInput, NotFound, PermissionDenied},
+        ErrorKind::{NotFound, PermissionDenied},
         stdin,
     },
 };
@@ -19,6 +19,7 @@ use crate::{
     libs::{metadata::Scripts, package::Package},
 };
 
+use anyhow::{Result, bail};
 use nix::unistd::Uid;
 use self_replace::self_replace;
 
@@ -74,7 +75,7 @@ impl Remover {
         }
     }
 
-    fn initialize_removal(&self) -> Result<(), Error> {
+    fn initialize_removal(&self) -> Result<()> {
         println!(
             "\nAre you sure that you want to remove the following:\n\n{}\n\n(Y/N)",
             self.installed.join("\n")
@@ -84,9 +85,7 @@ impl Remover {
         stdin().read_line(&mut proceed_to_remove)?;
 
         if proceed_to_remove.trim().to_lowercase() != "y" {
-            println!("\nAborted.");
-
-            Err(Error::from(InvalidInput))
+            bail!("\nAborted.");
         } else {
             Ok(())
         }
@@ -172,15 +171,16 @@ impl Remover {
     }
 }
 
-pub fn remove_packages(packages: Vec<String>) -> Result<(), Error> {
+pub fn remove_packages(packages: Vec<String>) -> Result<()> {
     if !Uid::effective().is_root() {
-        println!("Root permissions are required to remove packages.");
-        return Err(Error::from(PermissionDenied));
+        bail!(
+            "Root permissions are required to remove packages. ({})",
+            PermissionDenied
+        );
     }
 
     if packages.is_empty() {
-        println!("Please provide package(s) to remove!");
-        return Err(Error::from(InvalidInput));
+        bail!("Please provide package(s) to remove!");
     }
 
     println!("Initializing...");
@@ -200,10 +200,7 @@ pub fn remove_packages(packages: Vec<String>) -> Result<(), Error> {
     println!("\nRemoving Packages...\n");
     match remover.remove_installed() {
         Ok(()) => println!("Done!"),
-        Err(err) => {
-            println!("Failed to remove package(s): {err}");
-            return Err(err);
-        }
+        Err(err) => bail!("Failed to remove package(s): {err}"),
     };
 
     Ok(())

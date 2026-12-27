@@ -3,38 +3,27 @@
 //! Copyright (C) 2026 Owen Debiasio <owen.debiasio@gmail.com>
 //! SPDX-License-Identifier: GPL-3.0-or-later
 
-use std::{
-    env::current_dir,
-    io::{
-        Error,
-        ErrorKind::{InvalidInput, NotFound},
-    },
-    path::Path,
-};
+use std::{env::current_dir, path::Path};
 
 use crate::libs::package::Package;
 
-pub fn extractor<P>(package_path: P, output: P) -> Result<(), Error>
+use anyhow::{Result, bail};
+
+pub fn extractor<P>(package_path: P, output: P) -> Result<()>
 where
     P: AsRef<Path>,
 {
     let package = Package::from_path(package_path);
 
     if package.package_path.is_empty() {
-        println!("Please provide a package.");
-
-        return Err(Error::from(InvalidInput));
+        bail!("Please provide a package.");
     } else if !package.package_path.exists() {
-        println!("Package '{}' not found!", package.package_path.display());
-
-        return Err(Error::from(NotFound));
+        bail!("Package '{}' not found!", package.package_path.display());
     } else if !package.is_spf_package() {
-        println!(
+        bail!(
             "Package '{}' does not look like a valid package!",
             package.package_path.display()
         );
-
-        return Err(Error::from(InvalidInput));
     }
 
     let mut output = output.as_ref().to_path_buf();
@@ -54,11 +43,10 @@ where
     match package.extract(output) {
         Ok(()) => (),
         Err(err) => {
-            println!(
+            bail!(
                 "Failed to extract archive {}: {err}",
                 package.package_path.display()
             );
-            return Err(err);
         }
     }
 
@@ -74,12 +62,9 @@ pub mod template {
     //! Copyright (C) 2026 Owen Debiasio <owen.debiasio@gmail.com>
     //! SPDX-License-Identifier: GPL-3.0-or-later
 
-    use std::{
-        env::current_dir,
-        fs::write,
-        io::{Error, ErrorKind::InvalidInput},
-        path::PathBuf,
-    };
+    use std::{env::current_dir, fs::write, path::PathBuf};
+
+    use anyhow::{Result, bail};
 
     /// Sample metadata contents to be printed. Every possible feature
     /// of the metadata is included.
@@ -124,16 +109,14 @@ path/to/file:/where/the/file/is/installed
     ///
     /// // Output location is `~/Documents/spf_template`
     /// ```
-    pub fn gen_meta_template(mut output_location: PathBuf) -> Result<(), Error> {
+    pub fn gen_meta_template(mut output_location: PathBuf) -> Result<()> {
         if output_location.is_empty() {
             output_location = current_dir()?
 
         // Output location has to be a directory because rust doesn't want to
         // listen to me
         } else if !output_location.is_dir() {
-            println!("Please enter a directory to generate to.");
-
-            return Err(Error::from(InvalidInput));
+            bail!("Please enter a directory to generate to.");
         }
 
         output_location = output_location.join("spf_template");

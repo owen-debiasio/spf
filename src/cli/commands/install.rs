@@ -10,11 +10,7 @@ use semver::Version;
 use std::{
     env::{consts::ARCH, current_exe, temp_dir},
     fs::{OpenOptions, copy, create_dir_all, read_to_string, remove_dir_all, remove_file},
-    io::{
-        Error,
-        ErrorKind::{InvalidFilename, NotFound, PermissionDenied, Unsupported},
-        Write, stdin,
-    },
+    io::{ErrorKind::PermissionDenied, Write, stdin},
     path::{Path, PathBuf},
 };
 
@@ -29,6 +25,8 @@ use crate::{
     },
 };
 
+use anyhow::{Result, bail};
+
 #[derive(Debug)]
 struct Installer {
     package: Package,
@@ -38,12 +36,12 @@ struct Installer {
 }
 
 impl Installer {
-    fn cleanup(&self) -> Result<(), Error> {
+    fn cleanup(&self) -> Result<()> {
         remove_dir_all(&self.extracted_path)?;
         Ok(())
     }
 
-    fn load(mut package: Package) -> Result<Self, Error> {
+    fn load(mut package: Package) -> Result<Self> {
         let temp_dir = temp_dir();
 
         let extracted_path = PathBuf::from(&temp_dir).join(
@@ -55,8 +53,7 @@ impl Installer {
         );
 
         if extracted_path.is_empty() {
-            println!("Failed to determine path to extract to!");
-            return Err(Error::from(InvalidFilename));
+            bail!("Failed to determine path to extract to!");
         }
 
         if extracted_path.exists() {
@@ -100,7 +97,7 @@ impl Installer {
         })
     }
 
-    fn initialize(&mut self) -> Result<(), Error> {
+    fn initialize(&mut self) -> Result<()> {
         if *USING_AUTO_CONFIRM {
             self.is_confirmed = true;
 
@@ -146,7 +143,7 @@ impl Installer {
         Ok(())
     }
 
-    fn install(&self) -> Result<(), Error> {
+    fn install(&self) -> Result<()> {
         println!("    Initializing...");
 
         create_dir_all(PACKAGE_INSTALL_PATH)?;
@@ -162,8 +159,7 @@ impl Installer {
             match Scripts::run(&scripts.pre_install) {
                 Ok(()) => (),
                 Err(err) => {
-                    println!("Failed to run pre-install script(s): {err}");
-                    return Err(err);
+                    bail!("Failed to run pre-install script(s): {err}");
                 }
             }
         }
@@ -237,8 +233,7 @@ impl Installer {
             match Scripts::run(&scripts.post_install) {
                 Ok(()) => (),
                 Err(err) => {
-                    println!("Failed to run post-install script(s): {err}");
-                    return Err(err);
+                    bail!("Failed to run post-install script(s): {err}");
                 }
             }
         }
@@ -247,14 +242,14 @@ impl Installer {
     }
 }
 
-pub fn spf_install(package_path: String) -> Result<(), Error> {
+pub fn spf_install(package_path: String) -> Result<()> {
     if !Uid::effective().is_root() {
-        println!("Root permissions are required to install packages.");
-        return Err(Error::from(PermissionDenied));
+        bail!(
+            "Root permissions are required to install packages. ({})",
+            PermissionDenied
+        );
     } else if package_path.is_empty() {
-        println!("Please provide an .spf package file.");
-
-        return Err(Error::from(NotFound));
+        bail!("Please provide an .spf package file.");
     }
 
     println!("Loading package '{package_path}'...\n");
@@ -264,12 +259,11 @@ pub fn spf_install(package_path: String) -> Result<(), Error> {
     let mut installer_information = match Installer::load(package) {
         Ok(info) => info,
         Err(err) => {
-            println!(
+            bail!(
                 "Failed to load package '{package_path}': {err}\n\
                 \nTip: Are you trying to install a package built using spf version v0.8.0 or earlier?\n\
                 You will need to rebuild it in order to install it."
             );
-            return Err(err);
         }
     };
 
@@ -280,24 +274,21 @@ pub fn spf_install(package_path: String) -> Result<(), Error> {
     let categories = installer_information.package.metadata.categories.to_owned();
 
     if !Flags::IgnoreArch.is_passed() && !categories.arch_is_compat() {
-        println!(
+        installer_information.cleanup()?;
+
+        bail!(
             "Package architecture: {} doesn't match current system architecture ({ARCH}).\n\
             NOTE: Bypass by passing: `--ignore-arch`",
             categories.arch
         );
-
-        installer_information.cleanup()?;
-
-        return Err(Error::from(Unsupported));
     } else {
         match installer_information.initialize() {
             Ok(()) => (),
             Err(err) => {
-                println!(
+                bail!(
                     "Failed to initialize installation for '{}': {err}",
                     installer_information.package.package_path.display()
                 );
-                return Err(err);
             }
         }
 
@@ -311,11 +302,9 @@ pub fn spf_install(package_path: String) -> Result<(), Error> {
                     println!("\nDone! Installed '{name}'!");
                 }
                 Err(err) => {
-                    println!("\nFailed to install '{name}': {err}");
-
                     installer_information.cleanup()?;
 
-                    return Err(err);
+                    bail!("\nFailed to install '{name}': {err}");
                 }
             }
         } else {
@@ -354,7 +343,7 @@ impl Categories {
 }
 
 impl Package {
-    fn check_version(&self) -> Result<InstallStatus, Error> {
+    fn check_version(&self) -> Result<InstallStatus> {
         if !self.is_already_installed() {
             return Ok(InstallStatus::Install);
         }

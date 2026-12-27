@@ -5,6 +5,7 @@
 //! Copyright (C) 2026 Owen Debiasio <owen.debiasio@gmail.com>
 //! SPDX-License-Identifier: GPL-3.0-or-later
 
+use anyhow::{Result, bail};
 use std::io::{Error, ErrorKind::InvalidInput};
 
 use crate::{
@@ -117,10 +118,9 @@ impl Inspector {
     }
 }
 
-pub fn inspect(input: String) -> Result<(), Error> {
+pub fn inspect(input: String) -> Result<()> {
     if input.is_empty() {
-        println!("Please provide something to inspect!");
-        return Err(Error::from(InvalidInput));
+        bail!("Please provide something to inspect!");
     }
 
     println!("Loading '{input}'...\n");
@@ -138,8 +138,7 @@ pub fn inspect(input: String) -> Result<(), Error> {
     match inspector.gather_info() {
         Ok(info) => info,
         Err(err) => {
-            println!("Failed to inspect '{input}': {err}");
-            return Err(err);
+            bail!("Failed to inspect '{input}': {err}");
         }
     }
 

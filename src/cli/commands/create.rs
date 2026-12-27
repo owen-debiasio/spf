@@ -3,36 +3,27 @@
 //! Copyright (C) 2026 Owen Debiasio <owen.debiasio@gmail.com>
 //! SPDX-License-Identifier: GPL-3.0-or-later
 
-use std::{
-    fs::remove_file,
-    io::{
-        Error,
-        ErrorKind::{InvalidInput, NotFound},
-    },
-    path::Path,
-};
+use std::{fs::remove_file, path::Path};
+
+use anyhow::{Result, bail};
 
 use crate::{
     cli::args::IN_DEBUG_MODE,
     libs::{metadata::Meta, package::Package},
 };
 
-pub fn create<P>(package_config: P, output_location: P) -> Result<(), Error>
+pub fn create<P>(package_config: P, output_location: P) -> Result<()>
 where
     P: AsRef<Path>,
 {
     let package_config = package_config.as_ref();
     if package_config.is_empty() {
-        println!("Package configuration not provided!");
-
-        return Err(Error::from(InvalidInput));
+        bail!("Package configuration not provided!")
     } else if !package_config.exists() {
-        println!(
+        bail!(
             "Package configuration '{}' not found!",
             package_config.display()
-        );
-
-        return Err(Error::from(NotFound));
+        )
     }
 
     let output_location = output_location.as_ref();
@@ -78,11 +69,10 @@ where
 
         for path in [&path.source, &path.dest] {
             if path.to_string_lossy().contains(':') {
-                println!(
+                bail!(
                     "Path '{}' must not contain a colon (\":\")!",
                     path.display()
                 );
-                return Err(Error::from(InvalidInput));
             }
         }
 
@@ -107,12 +97,10 @@ where
                 remove_file(extracted)?;
             }
 
-            println!(
+            bail!(
                 "Failed to build package '{}': {err}",
                 package.package_path.display()
             );
-
-            return Err(err);
         }
     }
 

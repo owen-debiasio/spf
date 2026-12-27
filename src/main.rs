@@ -1,11 +1,7 @@
 //! Copyright (C) 2026 Owen Debiasio <owen.debiasio@gmail.com>
 //! SPDX-License-Identifier: GPL-3.0-or-later
 
-use std::{
-    error::Error as stdError,
-    io::{Error, ErrorKind::InvalidInput},
-    process::exit,
-};
+use std::process::exit;
 
 use crate::cli::{
     args::{Args, Flags, IN_DEBUG_MODE},
@@ -19,6 +15,8 @@ use crate::cli::{
     },
     utils::VERSION,
 };
+
+use anyhow::{Result, bail};
 
 mod cli;
 mod libs;
@@ -37,11 +35,8 @@ fn main() {
     match parse_spf_cli(collected_args.clone()) {
         Ok(()) => exit(0),
         Err(err) => {
-            if *IN_DEBUG_MODE && !collected_args.root.is_empty() {
-                println!(
-                    "\nDEBUG: Failed to run command '{}': {err}",
-                    collected_args.root
-                );
+            if !collected_args.root.is_empty() && !err.to_string().is_empty() {
+                println!("Error: {err}");
             }
 
             exit(1)
@@ -64,7 +59,7 @@ fn main() {
 ///
 /// parse_spf_cli(collected_args)?;
 /// ```
-fn parse_spf_cli(collected_args: Args) -> Result<(), Box<dyn stdError>> {
+fn parse_spf_cli(collected_args: Args) -> Result<()> {
     match collected_args.root.as_str() {
         "create" => create(collected_args.second, collected_args.third)?,
 
@@ -92,7 +87,7 @@ fn parse_spf_cli(collected_args: Args) -> Result<(), Box<dyn stdError>> {
             } else {
                 available_commands();
 
-                return Err(Error::new(InvalidInput, "Invalid arg/command input").into());
+                bail!("");
             }
         }
     }
