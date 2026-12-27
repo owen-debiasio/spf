@@ -44,7 +44,7 @@ impl Installer {
     fn load(mut package: Package) -> Result<Self> {
         let temp_dir = temp_dir();
 
-        let extracted_path = PathBuf::from(&temp_dir).join(
+        let extracted_path = temp_dir.join(
             package
                 .package_path
                 .file_stem()
@@ -153,6 +153,7 @@ impl Installer {
         if *IN_DEBUG_MODE {
             println!("DEBUG: Scripts: {scripts:#?}");
         }
+
         if Path::new(&scripts.pre_install).exists() {
             println!("    Running pre-install script(s)...");
 
@@ -175,7 +176,7 @@ impl Installer {
             .open(installed_package_meta)?;
 
         for script in [&scripts.pre_uninstall, &scripts.post_uninstall] {
-            if !Path::new(&script).exists() {
+            if !Path::new(script).exists() {
                 continue;
             }
 
@@ -203,7 +204,7 @@ impl Installer {
 
             if Scripts::file_is_script(&dest) {
                 continue;
-            } else if Path::new(&source).is_dir() {
+            } else if source.is_dir() {
                 create_dir_all(dest)?
             } else {
                 if *IN_DEBUG_MODE {
