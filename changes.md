@@ -8,7 +8,7 @@ Waiting for new features? Check out the status of them in these related pages:
 - [TODO list](todo.md)
 
 > [!IMPORTANT]  
-> Last updated: `December 24 2026 @ 09:22 AM EST`
+> Last updated: `December 27 2026 @ 05:13 PM EST`
 
 ---
 
@@ -33,6 +33,11 @@ loads of new features, code rewrites, and many more!
 - When inspecting a package, scripts will either be shows as `Yes` or `No`
   depending on if they have that type of script
 - You can now configure which shell is used when running package scripts
+- You can now fully customize where the template is generated to when running
+  `spf template`. Path compatability has been fixed.
+- When installing an spf package via the official spf package, the new template
+  source (when running `spf template`) will be installed from
+  `./sample/example_config` to `/usr/share/spf/template`
 
 ### Fixed
 
@@ -52,6 +57,8 @@ These are changes that mainly affect people developing or building spf.
   and `PathBuf` will be used instead.
 - Static `VERSION` has been moved to `cli::utils`
 - Static `VERSION` now gets the version from `Cargo.toml`
+- In `cli::commands::general`, functions/commands like `extract` and `template`
+  get their own modules.
 
 #### Removed and Retired
 
