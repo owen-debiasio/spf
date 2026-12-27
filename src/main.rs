@@ -7,7 +7,7 @@ use crate::cli::{
     args::{Args, Flags, IN_DEBUG_MODE},
     commands::{
         create::create,
-        general::{extractor, template::gen_meta_template},
+        general::{extract::extractor, template::gen_meta_template},
         inspect::inspect,
         install::spf_install,
         list::list_packages,
