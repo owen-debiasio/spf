@@ -59,7 +59,7 @@ def error(text, code: int):
 def intro():
     method_to_exec = ARGS[0]
     print(
-        f"spf Packager v0.2.1\n\n"
+        f"spf Packager v0.2.2\n\n"
         f"Usage: {method_to_exec} [OPTIONS]\n\n"
         f"Options:\n"
         f"    --version=[VERSION]     Version to package to [auto, vX.X.X]\n"
@@ -87,6 +87,7 @@ target/{target}/release/spf:/usr/bin/spf
 changes.md:/usr/share/doc/spf/changes.md
 README.md:/usr/share/doc/spf/README.md
 LICENSE:/usr/share/licenses/spf/LICENSE
+sample/example_config:/usr/share/spf/template
 :::PATH DEFINE END:::
 """
 
