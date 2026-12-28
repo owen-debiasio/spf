@@ -8,7 +8,7 @@ Waiting for new features? Check out the status of them in these related pages:
 - [TODO list](todo.md)
 
 > [!IMPORTANT]  
-> Last updated: `December 27 2026 @ 05:13 PM EST`
+> Last updated: `December 28 2026 @ 10:19 AM EST`
 
 ---
 
@@ -38,6 +38,7 @@ loads of new features, code rewrites, and many more!
 - When installing an spf package via the official spf package, the new template
   source (when running `spf template`) will be installed from
   `./sample/example_config` to `/usr/share/spf/template`
+- Updated description of command `template` to better reflect what it is
 
 ### Fixed
 
