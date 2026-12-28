@@ -104,7 +104,7 @@ fn available_commands() {
           install    <.spf package location>               Install package\n  \
           remove     <package(s)>                          Uninstall package(s)\n  \
           list       <(optional) string to match>          List installed packages\n  \
-          template   <(optional) destination>              Generate package metadata template\n  \
+          template   <(optional) destination>              Generate package build config template\n  \
           inspect    <package>                             Inspect metadata of a package\n  \
           extract    <package> <(optional) destination>    Extract a package to a location
         \n\
