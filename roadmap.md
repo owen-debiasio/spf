@@ -1,7 +1,7 @@
 # spf Roadmap
 
 > [!IMPORTANT]  
-> Last updated: `December 26, 2026 @ 09:55 PM EST`
+> Last updated: `December 28, 2026 @ 02:38 PM EST`
 
 Here's an idea list that I've thrown together of things I want to add/change
 over time. These are only IDEAS and are not guaranteed to be implemented.
@@ -39,6 +39,7 @@ dropped out of the list at any point.
 | Feature                                                                                       | Priority  | Due Date (version) |
 | --------------------------------------------------------------------------------------------- | --------- | ------------------ |
 | Unit Tests (via `cargo test`)                                                                 | Undecided | v1.0.0             |
+| Install more than one package at once                                                         | Undecided | v1.0.0             |
 | Ability to install packages through a remote repository using a remote package installer tool | Undecided | v1.0.0             |
 | Pull Request/Issue templates for Github repository                                            | Undecided | v1.0.0             |
 | Rewrite and create new documentation in [the docs directory](./docs/)                         | Undecided | v1.0.0             |
