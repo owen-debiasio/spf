@@ -44,21 +44,6 @@ fn main() {
     }
 }
 
-/// Parses arguments passed, and maps them to the available commands and actions
-/// in spf.
-///
-/// ```
-/// let args = vec![String::from("arg1"), String::from("arg1"), String::from("arg1")];
-///
-/// let collected_args = Args {
-///    all: args,
-///    root: args.first(),
-///    second: args.get(1),
-///    third: args.get(2),
-/// };
-///
-/// parse_spf_cli(collected_args)?;
-/// ```
 fn parse_spf_cli(collected_args: Args) -> Result<()> {
     match collected_args.root.as_str() {
         "create" => create(collected_args.second, collected_args.third)?,
