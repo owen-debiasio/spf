@@ -41,3 +41,8 @@ To see installation instructions, see [the installation docs](./INSTALL.md)
   [@alexcrichton](https://github.com/alexcrichton)
 - [nix](https://github.com/nix-rust/nix) by
   [nix-rust](https://github.com/nix-rust)
+
+---
+
+Copyright (C) 2027 Owen Debiasio <owen.debiasio@gmail.com> under license
+`GPL-3.0-or-later`
