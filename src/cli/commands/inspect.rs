@@ -2,7 +2,7 @@
 //! package, by the installed package name, or the straight up package metadata
 //! file.
 //!
-//! Copyright (C) 2026 Owen Debiasio <owen.debiasio@gmail.com>
+//! Copyright (C) 2027 Owen Debiasio <owen.debiasio@gmail.com>
 //! SPDX-License-Identifier: GPL-3.0-or-later
 
 use anyhow::{Result, bail};

@@ -1,7 +1,7 @@
 //! Utilities with managing configurations for the toml based spf
 //! configuration
 //!
-//! Copyright (C) 2026 Owen Debiasio <owen.debiasio@gmail.com>
+//! Copyright (C) 2027 Owen Debiasio <owen.debiasio@gmail.com>
 //! SPDX-License-Identifier: GPL-3.0-or-later
 
 use serde::Deserialize;

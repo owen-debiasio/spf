@@ -30,7 +30,7 @@ strip = true
 
 [package.metadata.deb]
 maintainer = "Owen DeBiasio <owen.debiasio@gmail.com>"
-copyright = "2026, Owen DeBiasio"
+copyright = "2027, Owen DeBiasio"
 license-file = ["LICENSE", "4"]
 depends = "$auto"
 section = "utility"
